@@ -1,0 +1,58 @@
+<?php
+
+namespace WebVTT\Tests\Unit\Parser;
+
+use PHPUnit\Framework\TestCase;
+use WebVTT\DOM\Enums\Align;
+use WebVTT\DOM\Enums\Direction;
+use WebVTT\DOM\VttCue;
+use WebVTT\Parser\Settings;
+use WebVTT\Parser\SettingsParser;
+use WebVTT\Validation\CallbackValidationReporter;
+
+class SettingsParserTest extends TestCase {
+
+	public function testParseCueSettings(): void {
+		$cue = new VttCue( 0, 10, "Text" );
+		$parser = new SettingsParser();
+
+		$parser->parseCueSettings( "vertical:rl line:50% position:40% size:30% align:start", $cue );
+
+		$this->assertEquals( Direction::RL, $cue->getVertical() );
+		$this->assertEquals( 50.0, $cue->getLine() );
+		$this->assertFalse( $cue->getSnapToLines() );
+		$this->assertEquals( 40.0, $cue->getPosition() );
+		$this->assertEquals( 30.0, $cue->getSize() );
+		$this->assertEquals( Align::START, $cue->getAlign() );
+	}
+
+	public function testParseRegionSettingsList(): void {
+		$settings = new Settings();
+		$parser = new SettingsParser();
+
+		$parser->parseRegionSettingsList( "id:myregion width:50% lines:3 regionanchor:0%,100% viewportanchor:10%,90% scroll:up", $settings );
+
+		$this->assertEquals( 'myregion', $settings->get( 'id' ) );
+		$this->assertEquals( 50.0, $settings->get( 'width' ) );
+		$this->assertEquals( 3, $settings->get( 'lines' ) );
+		$this->assertSame( 0.0, $settings->get( 'regionanchorX' ) );
+		$this->assertEquals( 100.0, $settings->get( 'regionanchorY' ) );
+		$this->assertEquals( 10.0, $settings->get( 'viewportanchorX' ) );
+		$this->assertEquals( 90.0, $settings->get( 'viewportanchorY' ) );
+	}
+
+	public function testCueSettingsValidationWarning(): void {
+		$cue = new VttCue( 0, 10, "Text" );
+		$warnings = [];
+		$reportValidationIssue = static function ( $message ) use ( &$warnings ) {
+			$warnings[] = $message;
+		};
+		$parser = new SettingsParser( [], new CallbackValidationReporter( $reportValidationIssue ) );
+
+		$parser->parseCueSettings( "vertical:invalid align:left", $cue );
+
+		$this->assertCount( 2, $warnings );
+		$this->assertStringContainsString( "Invalid vertical setting", $warnings[0] );
+		$this->assertStringContainsString( "Deprecated alignment keyword used", $warnings[1] );
+	}
+}

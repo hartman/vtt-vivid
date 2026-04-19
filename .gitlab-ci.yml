@@ -1,0 +1,32 @@
+image: docker-registry.wikimedia.org/releng/php82-test-pkg:1.1.0-s1
+
+# Cache composer dependencies
+cache:
+  paths:
+    - vendor/
+
+before_script:
+  - composer install --prefer-dist --no-progress
+
+stages:
+  - test
+
+lint:
+  stage: test
+  script:
+    - composer run-script lint
+
+phpcs:
+  stage: test
+  script:
+    - composer run-script phpcs
+
+phan:
+  stage: test
+  script:
+    - composer run-script phan
+
+phpunit:
+  stage: test
+  script:
+    - composer run-script phpunit

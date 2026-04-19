@@ -1,0 +1,43 @@
+{
+  "notes": [
+    "This file was written by Jill. I hope\nyou enjoy reading it. Some things to\nbear in mind:\n- I was lip-reading, so the cues may\nnot be 100% accurate\n- I didn't pay too close attention to\nwhen the cues should start or end.",
+    "check next cue",
+    "end of file"
+  ],
+  "cues": [
+    {
+      "align": "center",
+      "endTime": 4,
+      "id": "",
+      "line": "auto",
+      "lineAlign": "start",
+      "pauseOnExit": false,
+      "position": "auto",
+      "positionAlign": "center",
+      "region": "",
+      "size": 100,
+      "snapToLines": true,
+      "startTime": 1,
+      "text": "Never drink liquid nitrogen.",
+      "vertical": ""
+    },
+    {
+      "align": "center",
+      "endTime": 9,
+      "id": "",
+      "line": "auto",
+      "lineAlign": "start",
+      "pauseOnExit": false,
+      "position": "auto",
+      "positionAlign": "center",
+      "region": "",
+      "size": 100,
+      "snapToLines": true,
+      "startTime": 5,
+      "text": "- It will perforate your stomach.\n- You could die.",
+      "vertical": ""
+    }
+  ],
+  "regions": [
+  ]
+}

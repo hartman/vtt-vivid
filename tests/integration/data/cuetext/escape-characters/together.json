@@ -1,0 +1,22 @@
+{
+  "cues": [
+    {
+      "align": "center",
+      "endTime": 2,
+      "id": "",
+      "line": "auto",
+      "lineAlign": "start",
+      "pauseOnExit": false,
+      "position": "auto",
+      "positionAlign": "center",
+      "region": "",
+      "size": 100,
+      "snapToLines": true,
+      "startTime": 0,
+      "text": "Some text &lt; &amp;&gt; &lt; &nb&nbsp; &am&lt; &rlm;&lr&lrm; other stuff.",
+      "vertical": ""
+    }
+  ],
+  "regions": [
+  ]
+}
