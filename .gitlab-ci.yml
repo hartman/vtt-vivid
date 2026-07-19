@@ -1,4 +1,4 @@
-image: docker-registry.wikimedia.org/releng/php82-test-pkg:1.1.0-s1
+image: docker-registry.wikimedia.org/releng/composer-test-php82:latest
 
 # Cache composer dependencies
 cache:
