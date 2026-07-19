@@ -14,6 +14,9 @@ use WebVTT\Validation\ValidatorTrait;
 
 /**
  * Parser for WebVTT cue and region settings.
+ *
+ * @phan-file-suppress PhanDeprecatedClassConstant Deprecated align keywords are intentionally
+ *   recognised here to parse and map legacy cue settings.
  */
 class SettingsParser {
 	use ValidatorTrait;

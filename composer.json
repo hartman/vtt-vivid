@@ -29,7 +29,7 @@
     "ext-libxml": "*"
   },
   "scripts": {
-    "lint": "parallel-lint . bin/vtt-to-html bin/vtt-to-json bin/vtt-validator --exclude node_modules --exclude vendor",
+    "lint": "parallel-lint . bin/vtt-to-json bin/vtt-validator --exclude node_modules --exclude vendor",
     "phan": "phan -d . --long-progress-bar",
     "phpcs": "phpcs -p -s --cache",
     "fix": [
