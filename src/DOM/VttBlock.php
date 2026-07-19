@@ -2,6 +2,8 @@
 
 namespace WebVTT\DOM;
 
+use Stringable;
+
 /**
  * Represents a generic WebVTT block.
  *
@@ -9,9 +11,10 @@ namespace WebVTT\DOM;
  * is organized into blocks. A block is a sequence of non-empty lines,
  * and blocks are separated from each other by one or more empty lines.
  *
- * Common block types include Cues, Regions, Styles, and Notes.
+ * Common block types include Cues, Regions, Styles, and Notes. A block's string
+ * form is its WebVTT serialization ({@see toVtt()}).
  */
-interface VttBlock {
+interface VttBlock extends Stringable {
 	/**
 	 * Returns the block in WebVTT format.
 	 *

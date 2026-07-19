@@ -26,8 +26,7 @@
     "php": ">=8.2.0",
     "ext-dom": "*",
     "ext-json": "*",
-    "ext-libxml": "*",
-    "wikimedia/remex-html": "^6.0"
+    "ext-libxml": "*"
   },
   "scripts": {
     "lint": "parallel-lint . bin/vtt-to-html bin/vtt-to-json bin/vtt-validator --exclude node_modules --exclude vendor",

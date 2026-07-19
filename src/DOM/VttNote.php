@@ -3,6 +3,8 @@
 namespace WebVTT\DOM;
 
 use JsonSerializable;
+use WebVTT\DOM\Internal\SourceLineTrait;
+use WebVTT\DOM\Internal\VttStringableTrait;
 
 /**
  * Represents a WebVTT comment block.
@@ -13,6 +15,7 @@ use JsonSerializable;
  */
 class VttNote implements VttBlock, JsonSerializable {
 	use SourceLineTrait;
+	use VttStringableTrait;
 
 	private string $note;
 

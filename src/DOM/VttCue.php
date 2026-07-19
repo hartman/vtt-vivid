@@ -7,6 +7,9 @@ use WebVTT\DOM\Enums\Align;
 use WebVTT\DOM\Enums\Direction;
 use WebVTT\DOM\Enums\LineAlign;
 use WebVTT\DOM\Enums\PositionAlign;
+use WebVTT\DOM\Internal\SourceLineTrait;
+use WebVTT\DOM\Internal\VttStringableTrait;
+use WebVTT\Parser\CueTextParser;
 use WebVTT\Validation\ValidationReporter;
 use WebVTT\Validation\ValidatorTrait;
 
@@ -24,6 +27,7 @@ use WebVTT\Validation\ValidatorTrait;
 class VttCue implements VttBlock, JsonSerializable {
 	use ValidatorTrait;
 	use SourceLineTrait;
+	use VttStringableTrait;
 
 	/**
 	 * @param float $startTime The cue start time in seconds.
@@ -46,6 +50,8 @@ class VttCue implements VttBlock, JsonSerializable {
 	private float $startTime;
 	private float $endTime;
 	private string $text;
+	/** @var CueText\Node[]|null */
+	private ?array $contentNodes = null;
 	private ?VttRegion $region = null;
 
 	private Direction $vertical = Direction::HORIZONTAL;
@@ -83,13 +89,13 @@ class VttCue implements VttBlock, JsonSerializable {
 	 */
 	public function setId( string $id ): void {
 		if ( str_contains( $id, "\0" ) ) {
-			$this->reportValidationWarning( 'Cue identifier cannot contain the null character (U+0000).' );
+			$this->reportWarning( 'Cue identifier cannot contain the null character (U+0000).' );
 		}
 		if ( preg_match( '/[\r\n]/', $id ) ) {
-			$this->reportValidationWarning( 'Cue identifier cannot contain line breaks.' );
+			$this->reportWarning( 'Cue identifier cannot contain line breaks.' );
 		}
 		if ( str_contains( $id, '-->' ) ) {
-			$this->reportValidationWarning( "Cue identifier cannot contain the substring \"-->\"" );
+			$this->reportWarning( "Cue identifier cannot contain the substring \"-->\"" );
 		}
 		$this->id = $id;
 	}
@@ -128,7 +134,7 @@ class VttCue implements VttBlock, JsonSerializable {
 	 */
 	public function setStartTime( float $value ): void {
 		if ( $value < 0 ) {
-			$this->reportValidationWarning( 'Start time must be a non-negative number.' );
+			$this->reportWarning( 'Start time must be a non-negative number.' );
 		}
 		$this->startTime = max( 0, $value );
 		$this->hasBeenReset = true;
@@ -150,7 +156,7 @@ class VttCue implements VttBlock, JsonSerializable {
 	 */
 	public function setEndTime( float $value ): void {
 		if ( $value < 0 ) {
-			$this->reportValidationWarning( 'End time must be a non-negative number.' );
+			$this->reportWarning( 'End time must be a non-negative number.' );
 		}
 		$this->endTime = max( 0, $value );
 		$this->hasBeenReset = true;
@@ -179,7 +185,54 @@ class VttCue implements VttBlock, JsonSerializable {
 		}
 
 		$this->text = $value;
+		$this->contentNodes = null;
 		$this->hasBeenReset = true;
+	}
+
+	/**
+	 * Parses the cue text into a tree of cue text node objects.
+	 *
+	 * Literal text becomes CueText\TextNode, in-cue timestamps become
+	 * CueText\TimestampNode, the c/i/b/u/ruby/rt tags become CueText\ElementNode,
+	 * and the v/lang tags become CueText\AnnotatedElementNode. The result is
+	 * cached until the text changes.
+	 *
+	 * @see https://www.w3.org/TR/webvtt1/#webvtt-cue-text-parsing-rules
+	 * @return CueText\Node[]
+	 */
+	public function getContentNodes(): array {
+		if ( $this->contentNodes === null ) {
+			$this->contentNodes = ( new CueTextParser( $this->reporter ) )->parse( $this->text );
+		}
+		return $this->contentNodes;
+	}
+
+	/**
+	 * Sets the cue payload from a cue text node tree.
+	 *
+	 * This is the authoring counterpart of {@see getContentNodes()}: the tree is
+	 * serialized to canonical WebVTT cue text and stored, so {@see getText()} and
+	 * {@see toVtt()} stay consistent with the nodes. The tree is kept as the cached
+	 * parse result, so {@see getContentNodes()} returns it without re-parsing.
+	 *
+	 * @param CueText\Node[] $nodes
+	 */
+	public function setContentNodes( array $nodes ): void {
+		$this->setText( implode( '', $nodes ) );
+		$this->contentNodes = $nodes;
+	}
+
+	/**
+	 * Serializes the parsed cue text tree back into WebVTT cue text.
+	 *
+	 * Unlike {@see getText()}, which returns the original text verbatim, this
+	 * returns the canonical form produced from the node tree: timestamps and the
+	 * WebVTT character escapes are normalized, and unrecognized tags are dropped.
+	 *
+	 * @return string
+	 */
+	public function toCueText(): string {
+		return implode( '', $this->getContentNodes() );
 	}
 
 	/**
@@ -255,16 +308,16 @@ class VttCue implements VttBlock, JsonSerializable {
 	 */
 	public function setLine( int|float|string $value ): void {
 		if ( !is_float( $value ) && !is_int( $value ) && $value !== self::LINE_AUTO ) {
-			$this->reportValidationWarning( 'An invalid number or illegal string was specified for line.' );
+			$this->reportWarning( 'An invalid number or illegal string was specified for line.' );
 			return;
 		}
 
 		if ( $this->snapToLines && is_float( $value ) && (float)(int)$value !== $value ) {
-			$this->reportValidationWarning( 'Line number must be an integer when snapToLines is true.' );
+			$this->reportWarning( 'Line number must be an integer when snapToLines is true.' );
 		}
 
 		if ( !$this->snapToLines && ( $value < 0 || $value > 100 ) ) {
-			$this->reportValidationWarning( 'Line percentage must be between 0 and 100.' );
+			$this->reportWarning( 'Line percentage must be between 0 and 100.' );
 			return;
 		}
 
@@ -312,7 +365,7 @@ class VttCue implements VttBlock, JsonSerializable {
 			return;
 		}
 		if ( ( !is_float( $value ) && !is_int( $value ) ) || $value < 0 || $value > 100 ) {
-			$this->reportValidationWarning( 'Position must be between 0 and 100.' );
+			$this->reportWarning( 'Position must be between 0 and 100.' );
 			return;
 		}
 		$this->position = (float)$value;
@@ -354,7 +407,7 @@ class VttCue implements VttBlock, JsonSerializable {
 	 */
 	public function setSize( float $value ): void {
 		if ( $value < 0 || $value > 100 ) {
-			$this->reportValidationWarning( 'Size must be between 0 and 100.' );
+			$this->reportWarning( 'Size must be between 0 and 100.' );
 			return;
 		}
 		$this->size = $value;
@@ -447,21 +500,6 @@ class VttCue implements VttBlock, JsonSerializable {
 		$vtt .= "\n" . $this->text;
 
 		return $vtt;
-	}
-
-	private function reportValidationWarning( string $message ): void {
-		$this->reportWarning( $message );
-	}
-
-	/**
-	 * Reports a validation warning using the configured reporter.
-	 *
-	 * @param string $message The warning message.
-	 */
-	private function reportWarning( string $message ): void {
-		if ( $this->reporter !== null ) {
-			$this->reporter->report( $message );
-		}
 	}
 
 	private function formatTimestamp( float $seconds ): string {

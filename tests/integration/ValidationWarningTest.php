@@ -2,10 +2,9 @@
 
 namespace WebVTT\Tests\Integration;
 
-use DOMDocument;
 use PHPUnit\Framework\TestCase;
+use WebVTT\Parser\Exceptions\ParsingException;
 use WebVTT\Parser\Parser;
-use WebVTT\Processor\ProcessContent;
 use WebVTT\VttReader;
 
 class ValidationWarningTest extends TestCase {
@@ -117,18 +116,25 @@ class ValidationWarningTest extends TestCase {
 			$warnings[] = $warning;
 		} );
 
-		// We need to trigger cue processing to get these warnings
-		$parser->onCue( static function ( $cue ) {
-			$doc = new DOMDocument();
-			$processor = new ProcessContent( $doc, $cue->getReporter() );
-			$processor->parseContent( $cue->getText() );
-		} );
-
+		// The cue text is validated eagerly at parse time; no need to touch the tree.
 		$parser->parse( $vtt );
 		$parser->flush();
 
 		$this->assertGreaterThanOrEqual( 2, count( $warnings ) );
 		$this->assertStringContainsString( "Unauthorized tag in cue text: <script>", implode( ' ', $warnings ) );
 		$this->assertStringContainsString( "Unauthorized tag in cue text: <div.red>", implode( ' ', $warnings ) );
+	}
+
+	public function testUnauthorizedCueTextTagThrowsInStrictMode(): void {
+		$vtt = "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nText with <script>alert(1)</script>";
+
+		$parser = new Parser();
+		$parser->setStrict( true );
+
+		$this->expectException( ParsingException::class );
+		$this->expectExceptionMessage( 'Unauthorized tag in cue text: <script>' );
+
+		$parser->parse( $vtt );
+		$parser->flush();
 	}
 }

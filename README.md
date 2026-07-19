@@ -55,19 +55,70 @@ use WebVTT\DOM\VttFile;
 // Create a new VttFile instance
 $vttFile = new VttFile();
 
-// Add a cue to the file
-$cue = new VttCue();
-$cue->setStartTime(1.0); // Start time in seconds
-$cue->setEndTime(4.0);   // End time in seconds
-$cue->setText('Hello, world!');
-$vttFile->addCue($cue);
+// Add a cue to the file (start time, end time, text)
+$cue = new VttCue(1.0, 4.0, 'Hello, world!');
+$vttFile->addBlock($cue);
 
 // Write the file to disk
 $outputFile = 'path/to/output/file.vtt';
-$writer = new VttWriter();
-$writer->writeToFile($vttFile, $outputFile);
+$writer = new VttWriter($vttFile);
+$writer->write($outputFile);
 
 echo "Subtitle file created at $outputFile\n";
+```
+
+## Working with cue text
+
+A cue's payload is plain WebVTT cue text, but the library can also expose it as a
+tree of typed nodes following the [WebVTT cue text parsing rules](https://www.w3.org/TR/webvtt1/#webvtt-cue-text-parsing-rules).
+`VttCue::getContentNodes()` parses the text (once, cached) into:
+
+- `TextNode` — literal text, with the six WebVTT escapes (`&amp;`, `&lt;`, …) decoded;
+- `TimestampNode` — an in-cue timestamp such as `<00:00:08.500>`;
+- `ElementNode` — a `c`/`i`/`b`/`u`/`ruby`/`rt` tag with its classes and children;
+- `AnnotatedElementNode` — a `v` (voice) or `lang` tag, which additionally carries an annotation.
+
+```php
+use WebVTT\DOM\VttCue;
+use WebVTT\DOM\CueText\AnnotatedElementNode;
+
+$cue = new VttCue(0.0, 5.0, '<v Bob>Hello <b>there</b></v>');
+foreach ($cue->getContentNodes() as $node) {
+    if ($node instanceof AnnotatedElementNode) {
+        echo $node->getAnnotation(); // "Bob"
+    }
+}
+```
+
+You can also author a cue from a node tree with `setContentNodes()`, which keeps
+`getText()` and the serialized forms in sync. Both `toCueText()` and casting the cue
+(or any node) to a string return the canonical cue text — timestamps and escapes
+normalized, unrecognized tags dropped:
+
+```php
+$cue = new VttCue(0.0, 5.0, '');
+$cue->setContentNodes([ new TextNode('A & B'), new ElementNode(CueTag::BOLD) ]);
+echo $cue->toCueText(); // "A &amp; B<b></b>"
+```
+
+### Validating cue text directly
+
+`CueTextParser` can be used on its own; pass a `ValidationReporter` to collect
+warnings without stopping the parse. It reports unauthorized tags, unclosed /
+mismatched / unexpected end tags, `v`/`lang` tags missing their annotation, and class
+names that look like unrecognized colours (e.g. suggesting `lime` for `green`).
+Nesting is capped at 100 levels so that pathological input cannot exhaust the stack.
+
+```php
+use WebVTT\Parser\CueTextParser;
+use WebVTT\Validation\CallbackValidationReporter;
+
+$warnings = [];
+$parser = new CueTextParser(new CallbackValidationReporter(
+    function (string $w) use (&$warnings) { $warnings[] = $w; }
+));
+$nodes = $parser->parse('<c.green>hi</span>');
+// $warnings now describes the colour hint and the unauthorized </span>
 ```
 
 # Commands

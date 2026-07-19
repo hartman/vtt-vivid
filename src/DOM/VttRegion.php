@@ -5,6 +5,8 @@ namespace WebVTT\DOM;
 use Closure;
 use JsonSerializable;
 use WebVTT\DOM\Enums\Scroll;
+use WebVTT\DOM\Internal\SourceLineTrait;
+use WebVTT\DOM\Internal\VttStringableTrait;
 use WebVTT\Validation\CallbackValidationReporter;
 use WebVTT\Validation\ValidatorTrait;
 
@@ -25,6 +27,7 @@ use WebVTT\Validation\ValidatorTrait;
 class VttRegion implements VttBlock, JsonSerializable {
 	use SourceLineTrait;
 	use ValidatorTrait;
+	use VttStringableTrait;
 
 	private string $id;
 	private float $width = 100;

@@ -35,6 +35,8 @@ class Parser {
 
 	private ?VttNote $note = null;
 	private ?VttCue $cue = null;
+	/** @var string[] */
+	private array $cueTextLines = [];
 	private ?VttStyle $stylesheet = null;
 	private ?Settings $regionSettings = null;
 	private int $blockStartLine = 0;
@@ -304,7 +306,12 @@ class Parser {
 		}
 
 		$this->cue = new VttCue( 0, 0, '' );
-		$this->cue->setReporter( $this->reporter );
+		$this->cueTextLines = [];
+		// Route the cue's own validation (cue text tags, NUL, "-->" ) through the
+		// parser so strict mode throws on it like every other validation issue.
+		$this->cue->setReporter( new CallbackValidationReporter(
+			fn ( string $message ) => $this->reportValidationIssue( $message )
+		) );
 		$this->state = ParserState::CUE;
 		$this->firstCueSeen = true;
 
@@ -337,6 +344,13 @@ class Parser {
 			if ( $hasSubstring ) {
 				$this->lineBuffer->setAlreadyCollectedLine( true );
 			}
+			// Assemble the collected lines in one pass rather than re-scanning the
+			// growing text on every appended line.
+			$this->cue->setText( implode( "\n", $this->cueTextLines ) );
+			$this->cueTextLines = [];
+			// Eagerly parse the assembled cue text so its validation warnings
+			// surface during file parsing rather than only on later rendering.
+			$this->cue->getContentNodes();
 			if ( $this->onCue ) {
 				$this->cue->setSourceLine( $this->blockStartLine );
 				( $this->onCue )( $this->cue );
@@ -346,10 +360,7 @@ class Parser {
 			return;
 		}
 
-		if ( $this->cue->getText() ) {
-			$this->cue->setText( $this->cue->getText() . "\n" );
-		}
-		$this->cue->setText( $this->cue->getText() . $line );
+		$this->cueTextLines[] = $line;
 	}
 
 	private function processBadCueState( string $line ): void {

@@ -3,6 +3,9 @@
 namespace WebVTT\Tests\Unit\DOM;
 
 use PHPUnit\Framework\TestCase;
+use WebVTT\DOM\CueText\ElementNode;
+use WebVTT\DOM\CueText\TextNode;
+use WebVTT\DOM\Enums\CueTag;
 use WebVTT\DOM\Enums\Direction;
 use WebVTT\DOM\VttCue;
 use WebVTT\Validation\CallbackValidationReporter;
@@ -84,5 +87,50 @@ class VttCueTest extends TestCase {
 		$cue = new VttCue( 0, 10, 'Text' );
 		$cue->setLine( -5 );
 		$this->assertEquals( -5.0, $cue->getLine() );
+	}
+
+	public function testGetContentNodes() {
+		$cue = new VttCue( 0, 10, 'Hello <b>world</b>' );
+		$nodes = $cue->getContentNodes();
+
+		$this->assertCount( 2, $nodes );
+		$this->assertInstanceOf( TextNode::class, $nodes[0] );
+		$this->assertSame( 'Hello ', $nodes[0]->getValue() );
+		$this->assertInstanceOf( ElementNode::class, $nodes[1] );
+		$this->assertSame( CueTag::BOLD, $nodes[1]->getTag() );
+
+		// Cached until the text changes.
+		$this->assertSame( $nodes, $cue->getContentNodes() );
+
+		$cue->setText( 'plain' );
+		$reparsed = $cue->getContentNodes();
+		$this->assertCount( 1, $reparsed );
+		$this->assertSame( 'plain', $reparsed[0]->getValue() );
+	}
+
+	public function testToCueTextSerializesTreeWhileGetTextKeepsOriginal() {
+		// getText() is verbatim; toCueText() is canonical (unknown tag dropped).
+		$cue = new VttCue( 0, 10, 'hi <unknown>x</unknown> <b>bold</b>' );
+		$this->assertSame( 'hi <unknown>x</unknown> <b>bold</b>', $cue->getText() );
+		$this->assertSame( 'hi x <b>bold</b>', $cue->toCueText() );
+	}
+
+	public function testSetContentNodesSerializesToTextAndCaches() {
+		$bold = new ElementNode( CueTag::BOLD );
+		$bold->appendChild( new TextNode( 'world' ) );
+		$nodes = [ new TextNode( 'Hello ' ), $bold ];
+
+		$cue = new VttCue( 0, 10, '' );
+		$cue->setContentNodes( $nodes );
+
+		// text is kept consistent with the tree, and the tree is returned as-is.
+		$this->assertSame( 'Hello <b>world</b>', $cue->getText() );
+		$this->assertSame( $nodes, $cue->getContentNodes() );
+	}
+
+	public function testToStringAliasesToVtt() {
+		$cue = new VttCue( 1, 2, 'hi' );
+		$this->assertInstanceOf( \Stringable::class, $cue );
+		$this->assertSame( $cue->toVtt(), (string)$cue );
 	}
 }

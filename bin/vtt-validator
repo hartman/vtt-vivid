@@ -18,7 +18,7 @@ foreach ( $files as $file ) {
 }
 
 use WebVTT\CommandLine;
-use WebVTT\Parser\CueSubtitleParser;
+use WebVTT\Parser\CueTextParser;
 use WebVTT\Validation\CallbackValidationReporter;
 use WebVTT\VttReader;
 
@@ -94,14 +94,14 @@ if ( $subtitles ) {
 	$reader->parse();
 	$cues = $reader->getVTTFile()->getCues();
 
-	$cueTextParser = new CueSubtitleParser();
+	$cueTextParser = new CueTextParser();
 	$hasWarnings = false;
 	foreach ( $cues as $cue ) {
 		$warnings = [];
 		$cueTextParser->setReporter( new CallbackValidationReporter( static function ( $message ) use ( &$warnings ) {
 			$warnings[] = $message;
 		} ) );
-		$cueTextParser->validate( $cue->getText() );
+		$cueTextParser->parse( $cue->getText() );
 		if ( count( $warnings ) > 0 ) {
 			$hasWarnings = true;
 			echo "Validation warnings for cue starting at {$cue->getStartTime()}s:\n";

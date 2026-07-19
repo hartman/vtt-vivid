@@ -1,6 +1,6 @@
 <?php
 
-namespace WebVTT\DOM;
+namespace WebVTT\DOM\Internal;
 
 /**
  * Trait to provide source line tracking for WebVTT blocks.

@@ -3,6 +3,8 @@
 namespace WebVTT\DOM;
 
 use JsonSerializable;
+use Stringable;
+use WebVTT\DOM\Internal\VttStringableTrait;
 use WebVTT\VttWriter;
 
 /**
@@ -24,7 +26,9 @@ use WebVTT\VttWriter;
  *
  * In a valid WebVTT file, Regions and Styles must appear before any Cues.
  */
-class VttFile implements JsonSerializable {
+class VttFile implements JsonSerializable, Stringable {
+	use VttStringableTrait;
+
 	/**
 	 * The blocks in the WebVTT file, in the order they appear in the file.
 	 *
