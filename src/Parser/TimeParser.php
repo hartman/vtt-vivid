@@ -48,13 +48,15 @@ class TimeParser {
 			$hours = (int)( $matches[1] ?? 0 );
 			$minutes = (int)$matches[2];
 			$seconds = (int)$matches[3];
-			$milliseconds = (int)str_pad( $matches[4] ?? '0', 3, '0', STR_PAD_RIGHT );
+			// Interpret the fraction as a decimal of a second regardless of its
+			// digit count, so ".5" is 500ms and ".12345" truncates to 123ms.
+			$fraction = $matches[4] ?? '';
+			$milliseconds = $fraction === '' ? 0 : (int)( (float)( '0.' . $fraction ) * 1000 );
 
 			if ( ( ( $matches[1] ?? '' ) === '' ) && $minutes >= 60 ) {
-				// Special case: 120:00.000 in non-strict mode.
-				// 432000 / 3600 = 120. So it expects 120 HOURS.
-				// 120:00.000 -> $matches[2]=120, $matches[3]=00.
-				// We want $hours=120, $minutes=0, $seconds=0.
+				// With no hours field, a minutes value of 60+ is only meaningful if
+				// the two components were really "hours:minutes", so shift them up
+				// (e.g. "120:00.000" is read as 120 hours).
 				$hours = $minutes;
 				$minutes = $seconds;
 				$seconds = 0;

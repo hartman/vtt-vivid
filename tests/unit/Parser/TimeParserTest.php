@@ -62,4 +62,28 @@ class TimeParserTest extends TestCase {
 		$this->assertEquals( 120 * 3600, $result );
 		$this->assertNotEmpty( $warnings );
 	}
+
+	/**
+	 * The fractional part is a decimal of a second, so it must scale by its
+	 * digit count rather than being read as a raw millisecond integer. A
+	 * fraction with more than three digits used to become a huge ms value
+	 * (".12345" -> 12345 ms) instead of truncating to 123 ms.
+	 *
+	 * @return array
+	 */
+	public static function nonStrictFractionProvider(): array {
+		return [
+			[ "00:00.5", 0.5 ],
+			[ "00:00.05", 0.05 ],
+			[ "00:00.123", 0.123 ],
+			[ "00:00.12345", 0.123 ],
+			[ "01:02.75", 62.75 ],
+		];
+	}
+
+	#[DataProvider( 'nonStrictFractionProvider' )]
+	public function testNonStrictFraction( string $timestamp, float $expected ): void {
+		$parser = new TimeParser( false );
+		$this->assertEqualsWithDelta( $expected, $parser->parse( $timestamp ), 0.0005 );
+	}
 }
