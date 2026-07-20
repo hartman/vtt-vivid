@@ -13,6 +13,7 @@ use WebVTT\DOM\Enums\LineAlign;
 use WebVTT\DOM\Enums\PositionAlign;
 use WebVTT\DOM\Internal\SourceLineTrait;
 use WebVTT\DOM\Internal\VttStringableTrait;
+use WebVTT\DOM\Internal\VttTextSanitizer;
 use WebVTT\Parser\CueTextParser;
 use WebVTT\Validation\ValidationReporter;
 use WebVTT\Validation\ValidatorTrait;
@@ -98,10 +99,14 @@ class VttCue implements VttBlock, JsonSerializable {
 			$this->reportWarning( 'Cue identifier cannot contain the null character (U+0000).' );
 		}
 		if ( preg_match( '/[\r\n]/', $id ) ) {
-			$this->reportWarning( 'Cue identifier cannot contain line breaks.' );
+			$this->reportWarning(
+				'Cue identifier cannot contain line breaks; they will be replaced with a space on output.'
+			);
 		}
 		if ( str_contains( $id, '-->' ) ) {
-			$this->reportWarning( "Cue identifier cannot contain the substring \"-->\"" );
+			$this->reportWarning(
+				'Cue identifier cannot contain the substring "-->"; it will be escaped to "--\>" on output.'
+			);
 		}
 		$this->id = $id;
 	}
@@ -194,6 +199,11 @@ class VttCue implements VttBlock, JsonSerializable {
 		if ( preg_match( '/(?:\r\n|\r|\n){2,}/', $value ) ) {
 			$this->reportWarning(
 				'Cue text cannot contain a blank line; it will be collapsed to a single line break on output.'
+			);
+		}
+		if ( preg_match( '/^[\r\n]|[\r\n]$/', $value ) ) {
+			$this->reportWarning(
+				'Cue text cannot start or end with a line break; it will be trimmed on output.'
 			);
 		}
 
@@ -478,7 +488,10 @@ class VttCue implements VttBlock, JsonSerializable {
 	public function toVtt(): string {
 		$vtt = '';
 		if ( $this->id !== '' ) {
-			$vtt .= $this->id . "\n";
+			// A cue identifier is a single line per the WebVTT grammar and must not
+			// contain "-->"; either would be misread as the cue's timing line and
+			// silently drop the whole cue on re-parse.
+			$vtt .= VttTextSanitizer::sanitizeLine( $this->id ) . "\n";
 		}
 		$vtt .= $this->formatTimestamp( $this->startTime ) . ' --> ' . $this->formatTimestamp( $this->endTime );
 
@@ -514,16 +527,13 @@ class VttCue implements VttBlock, JsonSerializable {
 			$vtt .= ' ' . implode( ' ', $settings );
 		}
 
-		// A blank line ends a cue block in WebVTT, so any embedded blank line in
-		// the cue text would truncate the cue and orphan the remaining text on
-		// re-parse. There's no WebVTT escape for a literal blank line, so it's
-		// collapsed to a single line break to keep the cue valid.
-		$cueText = preg_replace( '/(?:\r\n|\r|\n){2,}/', "\n", $this->text );
-		// Per the WebVTT cue text loop, any line containing "-->" ends the cue,
-		// regardless of what precedes it. Escape it the same way VttStyle does,
-		// so it can't be mistaken for a new cue's timing line.
-		$cueText = str_replace( '-->', '--\>', $cueText );
-		$vtt .= "\n" . $cueText;
+		// A blank line ends a cue block in WebVTT, so any embedded, leading, or
+		// trailing blank line in the cue text would truncate the cue and orphan
+		// the remaining content on re-parse; a leading break in particular abuts
+		// the "\n" already appended above. Likewise any "-->" would be misread
+		// as the start of a new timing line. There's no WebVTT escape for a
+		// literal blank line, so it's sanitized the same way as the identifier.
+		$vtt .= "\n" . VttTextSanitizer::sanitizeBlock( $this->text );
 
 		return $vtt;
 	}

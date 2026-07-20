@@ -5,6 +5,7 @@ namespace WebVTT\DOM;
 use JsonSerializable;
 use WebVTT\DOM\Internal\SourceLineTrait;
 use WebVTT\DOM\Internal\VttStringableTrait;
+use WebVTT\DOM\Internal\VttTextSanitizer;
 
 /**
  * Represents a WebVTT STYLE block.
@@ -71,11 +72,9 @@ class VttStyle implements VttBlock, JsonSerializable {
 	 * @return string The style block in WebVTT format.
 	 */
 	public function toVtt(): string {
-		$style = $this->style;
-		// Escape --> to --\>
-		$style = str_replace( '-->', '--\>', $style );
-		// remove double line endings to prevent breaking VTT format
-		$style = preg_replace( "/\n{2,}/", "\n", $style );
-		return "STYLE\n" . $style;
+		// A leading/trailing or embedded blank line ends the block early once
+		// concatenated with the "STYLE" header, and STYLE content must not
+		// contain "-->" per the WebVTT grammar.
+		return "STYLE\n" . VttTextSanitizer::sanitizeBlock( $this->style );
 	}
 }

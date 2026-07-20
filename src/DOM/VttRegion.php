@@ -7,6 +7,7 @@ use JsonSerializable;
 use WebVTT\DOM\Enums\Scroll;
 use WebVTT\DOM\Internal\SourceLineTrait;
 use WebVTT\DOM\Internal\VttStringableTrait;
+use WebVTT\DOM\Internal\VttTextSanitizer;
 use WebVTT\Validation\CallbackValidationReporter;
 use WebVTT\Validation\ValidatorTrait;
 
@@ -69,7 +70,14 @@ class VttRegion implements VttBlock, JsonSerializable {
 	 */
 	public function setId( string $value ): void {
 		if ( str_contains( $value, '-->' ) ) {
-			$this->reportValidationWarning( 'Region identifier cannot contain the substring "-->"' );
+			$this->reportValidationWarning(
+				'Region identifier cannot contain the substring "-->"; it will be escaped to "--\>" on output.'
+			);
+		}
+		if ( preg_match( '/[\r\n]/', $value ) ) {
+			$this->reportValidationWarning(
+				'Region identifier cannot contain line breaks; they will be replaced with a space on output.'
+			);
 		}
 		$this->id = $value;
 	}
@@ -253,7 +261,9 @@ class VttRegion implements VttBlock, JsonSerializable {
 	public function toVtt(): string {
 		$vtt = "REGION\n";
 		if ( isset( $this->id ) && $this->id !== '' ) {
-			$vtt .= 'id:' . $this->id . "\n";
+			// A region identifier must not contain "-->" or a line break per the
+			// WebVTT grammar; sanitize it the same way the cue identifier is.
+			$vtt .= 'id:' . VttTextSanitizer::sanitizeLine( $this->id ) . "\n";
 		}
 		$vtt .= 'width:' . $this->width . "%\n";
 		$vtt .= 'lines:' . $this->lines . "\n";

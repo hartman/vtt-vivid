@@ -121,4 +121,109 @@ class VttFileWriterTest extends TestCase {
 		$this->assertCount( 1, $cues );
 		$this->assertSame( "Alice: What's the score?", $cues[0]->getText() );
 	}
+
+	public function testCueTextLeadingBlankLineIsTrimmedOnWrite() {
+		// A leading line break in cue text abuts the line break already written
+		// after the timing line, forming a blank line that ends the cue before
+		// any text is collected, orphaning what follows.
+		$vttFile = new VttFile();
+		$vttFile->addBlock( new VttCue( 0, 5, "\nsecond line" ) );
+
+		$content = ( new VttWriter( $vttFile ) )->getContent();
+
+		$reader = VttReader::fromString( $content );
+		$reader->parse();
+		$cues = $reader->getVTTFile()->getCues();
+
+		$this->assertCount( 1, $cues );
+		$this->assertSame( "second line", $cues[0]->getText() );
+	}
+
+	public function testCueIdentifierIsSanitizedOnWrite() {
+		// A cue identifier is a single line per the WebVTT grammar and must not
+		// contain "-->"; either would be misread as the start of the cue's
+		// timing line and silently drop the whole cue on re-parse.
+		$vttFile = new VttFile();
+		$cue = new VttCue( 0, 5, "Hello" );
+		$cue->setId( "intro --> scene" );
+		$vttFile->addBlock( $cue );
+
+		$content = ( new VttWriter( $vttFile ) )->getContent();
+
+		$reader = VttReader::fromString( $content );
+		$reader->parse();
+		$cues = $reader->getVTTFile()->getCues();
+
+		$this->assertCount( 1, $cues );
+		$this->assertSame( "intro --\\> scene", $cues[0]->getId() );
+		$this->assertSame( "Hello", $cues[0]->getText() );
+	}
+
+	public function testCueIdentifierLineBreakIsReplacedOnWrite() {
+		$vttFile = new VttFile();
+		$cue = new VttCue( 0, 5, "Hello" );
+		$cue->setId( "line1\nline2" );
+		$vttFile->addBlock( $cue );
+
+		$content = ( new VttWriter( $vttFile ) )->getContent();
+
+		$reader = VttReader::fromString( $content );
+		$reader->parse();
+		$cues = $reader->getVTTFile()->getCues();
+
+		$this->assertCount( 1, $cues );
+		$this->assertSame( "line1 line2", $cues[0]->getId() );
+	}
+
+	public function testNoteLeadingBlankLineIsTrimmedOnWrite() {
+		// A leading line break becomes a blank line once concatenated with the
+		// "NOTE" header, which ends the block instantly and drops the rest of
+		// the content.
+		$vttFile = new VttFile();
+		$vttFile->addBlock( new VttNote( "\nactual text" ) );
+
+		$content = ( new VttWriter( $vttFile ) )->getContent();
+
+		$reader = VttReader::fromString( $content );
+		$reader->parse();
+		$notes = $reader->getVTTFile()->getNotes();
+
+		$this->assertCount( 1, $notes );
+		$this->assertSame( "actual text", $notes[0]->getNote() );
+	}
+
+	public function testStyleLeadingBlankLineIsTrimmedOnWrite() {
+		// Same hazard as NOTE, but against the "STYLE" header. A trailing block
+		// is added so the STYLE block is followed by its required blank-line
+		// separator rather than the end of the file.
+		$vttFile = new VttFile();
+		$vttFile->addBlock( new VttStyle( "\n::cue { color: red; }" ) );
+		$vttFile->addBlock( new VttNote( "trailing block" ) );
+
+		$content = ( new VttWriter( $vttFile ) )->getContent();
+
+		$reader = VttReader::fromString( $content );
+		$reader->parse();
+		$styles = $reader->getVTTFile()->getStylesheets();
+
+		$this->assertCount( 1, $styles );
+		$this->assertSame( "::cue { color: red; }", $styles[0]->getStyle() );
+	}
+
+	public function testRegionIdentifierIsSanitizedOnWrite() {
+		// A region identifier must not contain "-->" per the WebVTT grammar.
+		$vttFile = new VttFile();
+		$region = new VttRegion();
+		$region->setId( "reg-->1" );
+		$vttFile->addBlock( $region );
+
+		$content = ( new VttWriter( $vttFile ) )->getContent();
+
+		$reader = VttReader::fromString( $content );
+		$reader->parse();
+		$regions = $reader->getVTTFile()->getRegions();
+
+		$this->assertCount( 1, $regions );
+		$this->assertSame( "reg--\\>1", $regions[0]->getId() );
+	}
 }
