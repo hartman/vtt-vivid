@@ -105,4 +105,20 @@ class VttFileWriterTest extends TestCase {
 		$this->assertCount( 1, $cues );
 		$this->assertSame( "line one\n5 --\\> 10 points\nline three", $cues[0]->getText() );
 	}
+
+	public function testArrowInCueTextEndsCueRegardlessOfLeadingDigit() {
+		// Per the WebVTT spec's cue text loop, any line containing "-->" ends
+		// the current cue, not just ones starting with a digit. This is about
+		// hand-authored (or otherwise non-escaped) content read directly, as
+		// opposed to content produced by VttWriter, which always escapes it.
+		$vtt = "WEBVTT\n\n00:00:00.000 --> 00:00:05.000\n"
+			. "Alice: What's the score?\nBob: score: 3 --> 5, we're winning!\n";
+
+		$reader = VttReader::fromString( $vtt );
+		$reader->parse();
+		$cues = $reader->getVTTFile()->getCues();
+
+		$this->assertCount( 1, $cues );
+		$this->assertSame( "Alice: What's the score?", $cues[0]->getText() );
+	}
 }

@@ -586,24 +586,10 @@ class Parser {
 				return false;
 			}
 
-			// In BLOCK state, it could be a cue ID containing -->
-			// We only want to treat it as timing if it looks like a timing line
-			if ( $this->state === ParserState::BLOCK ) {
-				// Timing lines start with a digit (timestamp)
-				// Or if non-strict, it could be --> alone (but let's be conservative)
-				// Note: id:fred--> in a REGION block is handled by ParserState::REGION check above.
-				if ( !preg_match( '/^[ \t]*\d/', $line ) ) {
-					return false;
-				}
-			}
-
-			// In CUETEXT state, it could be cue text containing -->
-			// We only want to treat it as timing if it looks like a timing line (starts with digits)
-			if ( $this->state === ParserState::CUETEXT ) {
-				if ( !preg_match( '/^[ \t]*\d/', $line ) ) {
-					return false;
-				}
-			}
+			// Per the WebVTT spec's "collect a WebVTT block" algorithm, a line
+			// containing "-->" ends a cue identifier (step 31) or cue text
+			// (cue text loop step) unconditionally, regardless of what
+			// precedes it. There is no digit-prefix requirement.
 
 			// In CUE state, we are currently parsing a timing line.
 			// This might be called if we are checking if the line IS a timing line.
