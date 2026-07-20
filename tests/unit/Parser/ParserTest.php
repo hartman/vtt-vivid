@@ -38,4 +38,21 @@ class ParserTest extends TestCase {
 			[ "WEBVTTnope  \r\n", false ],
 		];
 	}
+
+	public function testStyleBlockIsFlushedWithoutTrailingBlankLine() {
+		// A STYLE block that's the last thing in the file, with no trailing
+		// blank line, must still be emitted on flush() like cue/note/region
+		// blocks already are; otherwise it's silently dropped.
+		$parser = new Parser();
+		$stylesheets = [];
+		$parser->onStylesheet( static function ( $style ) use ( &$stylesheets ) {
+			$stylesheets[] = $style;
+		} );
+
+		$parser->parse( "WEBVTT\n\nSTYLE\n::cue { color: red; }\n" );
+		$parser->flush();
+
+		$this->assertCount( 1, $stylesheets );
+		$this->assertSame( '::cue { color: red; }', $stylesheets[0]->getStyle() );
+	}
 }

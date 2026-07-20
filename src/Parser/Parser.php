@@ -377,8 +377,14 @@ class Parser {
 	 */
 	public function flush(): void {
 		try {
-			// Synthesize the end of the current cue or region
-			if ( $this->cue || $this->note || $this->regionSettings || $this->state === ParserState::HEADER ) {
+			// Synthesize the end of the current cue, region, note, or style block
+			if (
+				$this->cue
+				|| $this->note
+				|| $this->regionSettings
+				|| $this->stylesheet
+				|| $this->state === ParserState::HEADER
+			) {
 				$this->lineBuffer->append( "\n\n" );
 				$this->parse( '' );
 			}
