@@ -9,6 +9,7 @@ use WebVTT\DOM\VttFile;
 use WebVTT\DOM\VttNote;
 use WebVTT\DOM\VttRegion;
 use WebVTT\DOM\VttStyle;
+use WebVTT\VttReader;
 use WebVTT\VttWriter;
 
 class VttFileWriterTest extends TestCase {
@@ -68,5 +69,40 @@ class VttFileWriterTest extends TestCase {
 		$content = $writer->getContent();
 
 		$this->assertStringContainsString( "::cue { content: '--\>'; }", $content );
+	}
+
+	public function testCueTextBlankLineIsCollapsedOnWrite() {
+		$vttFile = new VttFile();
+		// A blank line inside cue text would terminate the cue block and orphan
+		// the remaining text; WebVTT has no escape for a literal blank line, so
+		// it's collapsed to a single line break on write instead of corrupting
+		// the file.
+		$vttFile->addBlock( new VttCue( 0, 5, "first line\n\nsecond line" ) );
+
+		$content = ( new VttWriter( $vttFile ) )->getContent();
+
+		$reader = VttReader::fromString( $content );
+		$reader->parse();
+		$cues = $reader->getVTTFile()->getCues();
+
+		$this->assertCount( 1, $cues );
+		$this->assertSame( "first line\nsecond line", $cues[0]->getText() );
+	}
+
+	public function testCueTextArrowIsEscapedOnWrite() {
+		$vttFile = new VttFile();
+		// Per the WebVTT cue text loop, any line containing "-->" ends the cue,
+		// regardless of what precedes it, so it must be escaped the same way as
+		// in VttStyle to avoid truncating the cue and orphaning later lines.
+		$vttFile->addBlock( new VttCue( 0, 5, "line one\n5 --> 10 points\nline three" ) );
+
+		$content = ( new VttWriter( $vttFile ) )->getContent();
+
+		$reader = VttReader::fromString( $content );
+		$reader->parse();
+		$cues = $reader->getVTTFile()->getCues();
+
+		$this->assertCount( 1, $cues );
+		$this->assertSame( "line one\n5 --\\> 10 points\nline three", $cues[0]->getText() );
 	}
 }

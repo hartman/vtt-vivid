@@ -189,6 +189,11 @@ class VttCue implements VttBlock, JsonSerializable {
 		if ( str_contains( $value, '-->' ) ) {
 			$this->reportWarning( "Cue text cannot contain the substring \"-->\"" );
 		}
+		if ( preg_match( '/(?:\r\n|\r|\n){2,}/', $value ) ) {
+			$this->reportWarning(
+				'Cue text cannot contain a blank line; it will be collapsed to a single line break on output.'
+			);
+		}
 
 		$this->text = $value;
 		$this->contentNodes = null;
@@ -507,7 +512,16 @@ class VttCue implements VttBlock, JsonSerializable {
 			$vtt .= ' ' . implode( ' ', $settings );
 		}
 
-		$vtt .= "\n" . $this->text;
+		// A blank line ends a cue block in WebVTT, so any embedded blank line in
+		// the cue text would truncate the cue and orphan the remaining text on
+		// re-parse. There's no WebVTT escape for a literal blank line, so it's
+		// collapsed to a single line break to keep the cue valid.
+		$cueText = preg_replace( '/(?:\r\n|\r|\n){2,}/', "\n", $this->text );
+		// Per the WebVTT cue text loop, any line containing "-->" ends the cue,
+		// regardless of what precedes it. Escape it the same way VttStyle does,
+		// so it can't be mistaken for a new cue's timing line.
+		$cueText = str_replace( '-->', '--\>', $cueText );
+		$vtt .= "\n" . $cueText;
 
 		return $vtt;
 	}
