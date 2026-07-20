@@ -1,6 +1,5 @@
 {
   "name": "hartman/vtt-vivid",
-  "version": "0.0.1",
   "description": "Parser and validator for WebVTT files",
   "keywords": [
     "vtt",
