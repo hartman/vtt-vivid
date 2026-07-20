@@ -49,10 +49,18 @@ class CueSettingsTest extends WebVttTestCase {
 			[ 'cue-settings/line/dash-in-value.vtt', 'cue-settings/line/bad-line.json', self::RECOVERABLE ],
 			[ 'cue-settings/line/decimal-percent.vtt', 'cue-settings/line/decimal-percent.json', self::COMPLIANT ],
 			[ 'cue-settings/line/integer-value.vtt', 'cue-settings/line/integer-value.json', self::COMPLIANT ],
-			[ 'cue-settings/line/large-integer-value.vtt', 'cue-settings/line/large-integer-value.json', self::COMPLIANT ],
+			[
+				'cue-settings/line/large-integer-value.vtt',
+				'cue-settings/line/large-integer-value.json',
+				self::COMPLIANT,
+			],
 			[ 'cue-settings/line/line-end-align.vtt', 'cue-settings/line/line-end-align.json', self::COMPLIANT ],
 			[ 'cue-settings/line/line-start-align.vtt', 'cue-settings/line/line-start-align.json', self::COMPLIANT ],
-			[ 'cue-settings/line/negative-integer-value.vtt', 'cue-settings/line/negative-integer-value.json', self::COMPLIANT ],
+			[
+				'cue-settings/line/negative-integer-value.vtt',
+				'cue-settings/line/negative-integer-value.json',
+				self::COMPLIANT,
+			],
 			[ 'cue-settings/line/negative-percent-value.vtt', 'cue-settings/line/bad-line.json', self::RECOVERABLE ],
 			[ 'cue-settings/line/negative-zeros.vtt', 'cue-settings/line/negative-zeros.json', self::COMPLIANT ],
 			[ 'cue-settings/line/no-value.vtt', 'cue-settings/line/bad-line.json', self::RECOVERABLE ],
@@ -75,20 +83,52 @@ class CueSettingsTest extends WebVttTestCase {
 	public static function positionCueSettingsDataProvider(): array {
 		return [
 			[ 'cue-settings/position/bad-delimiter.vtt', 'cue-settings/position/bad-position.json', self::COMPLIANT ],
-			[ 'cue-settings/position/bad-position-align.vtt', 'cue-settings/position/bad-position-align.json', self::RECOVERABLE ],
+			[
+				'cue-settings/position/bad-position-align.vtt',
+				'cue-settings/position/bad-position-align.json',
+				self::RECOVERABLE,
+			],
 			[ 'cue-settings/position/bad-position.vtt', 'cue-settings/position/bad-position.json', self::RECOVERABLE ],
 			[ 'cue-settings/position/bad-value.vtt', 'cue-settings/position/bad-position.json', self::RECOVERABLE ],
 			[ 'cue-settings/position/bogus-value.vtt', 'cue-settings/position/bad-position.json', self::RECOVERABLE ],
-			[ 'cue-settings/position/decimal-percent.vtt', 'cue-settings/position/decimal-percent.json', self::COMPLIANT ],
+			[
+				'cue-settings/position/decimal-percent.vtt',
+				'cue-settings/position/decimal-percent.json',
+				self::COMPLIANT,
+			],
 			[ 'cue-settings/position/integer-value.vtt', 'cue-settings/position/bad-position.json', self::RECOVERABLE ],
-			[ 'cue-settings/position/just-percent-value.vtt', 'cue-settings/position/bad-position.json', self::RECOVERABLE ],
-			[ 'cue-settings/position/negative-percent-value.vtt', 'cue-settings/position/bad-position.json', self::RECOVERABLE ],
+			[
+				'cue-settings/position/just-percent-value.vtt',
+				'cue-settings/position/bad-position.json',
+				self::RECOVERABLE,
+			],
+			[
+				'cue-settings/position/negative-percent-value.vtt',
+				'cue-settings/position/bad-position.json',
+				self::RECOVERABLE,
+			],
 			[ 'cue-settings/position/percent-over.vtt', 'cue-settings/position/bad-position.json', self::RECOVERABLE ],
 			[ 'cue-settings/position/percent-value.vtt', 'cue-settings/position/percent-value.json', self::COMPLIANT ],
-			[ 'cue-settings/position/position-end-align.vtt', 'cue-settings/position/position-end-align.json', self::RECOVERABLE ],
-			[ 'cue-settings/position/position-start-align.vtt', 'cue-settings/position/position-start-align.json', self::RECOVERABLE ],
-			[ 'cue-settings/position/space-after-delimiter.vtt', 'cue-settings/position/bad-position.json', self::RECOVERABLE ],
-			[ 'cue-settings/position/space-before-delimiter.vtt', 'cue-settings/position/bad-position.json', self::RECOVERABLE ],
+			[
+				'cue-settings/position/position-end-align.vtt',
+				'cue-settings/position/position-end-align.json',
+				self::RECOVERABLE,
+			],
+			[
+				'cue-settings/position/position-start-align.vtt',
+				'cue-settings/position/position-start-align.json',
+				self::RECOVERABLE,
+			],
+			[
+				'cue-settings/position/space-after-delimiter.vtt',
+				'cue-settings/position/bad-position.json',
+				self::RECOVERABLE,
+			],
+			[
+				'cue-settings/position/space-before-delimiter.vtt',
+				'cue-settings/position/bad-position.json',
+				self::RECOVERABLE,
+			],
 		];
 	}
 
@@ -102,7 +142,8 @@ class CueSettingsTest extends WebVttTestCase {
 			[ 'cue-settings/region/bad-delimiter.vtt', 'cue-settings/region/bad-region.json', self::COMPLIANT ],
 			[ 'cue-settings/region/bad-region.vtt', 'cue-settings/region/bad-region.json', self::RECOVERABLE ],
 			[ 'cue-settings/region/no-value.vtt', 'cue-settings/region/bad-region.json', self::COMPLIANT ],
-			[ 'cue-settings/region/region-arrows.vtt', 'cue-settings/region/region-arrows.json', self::COMPLIANT ], // X not spec compliant
+			// X not spec compliant
+			[ 'cue-settings/region/region-arrows.vtt', 'cue-settings/region/region-arrows.json', self::COMPLIANT ],
 			[ 'cue-settings/region/valid.vtt', 'cue-settings/region/valid.json', self::COMPLIANT ],
 		];
 	}
@@ -117,7 +158,8 @@ class CueSettingsTest extends WebVttTestCase {
 			[ 'cue-settings/size/bad-delimiter.vtt', 'cue-settings/size/bad-size.json', self::COMPLIANT ],
 			[ 'cue-settings/size/bad-size.vtt', 'cue-settings/size/bad-size.json', self::RECOVERABLE ],
 			[ 'cue-settings/size/bogus-value.vtt', 'cue-settings/size/bad-size.json', self::RECOVERABLE ],
-			[ 'cue-settings/size/decimal-percent.vtt', 'cue-settings/size/decimal-percent.json', self::COMPLIANT ], // X
+			// X
+			[ 'cue-settings/size/decimal-percent.vtt', 'cue-settings/size/decimal-percent.json', self::COMPLIANT ],
 			[ 'cue-settings/size/integer-value.vtt', 'cue-settings/size/bad-size.json', self::RECOVERABLE ],
 			[ 'cue-settings/size/just-percent-value.vtt', 'cue-settings/size/bad-size.json', self::RECOVERABLE ],
 			[ 'cue-settings/size/negative-percent-value.vtt', 'cue-settings/size/bad-size.json', self::RECOVERABLE ],
@@ -138,16 +180,44 @@ class CueSettingsTest extends WebVttTestCase {
 	public static function verticalCueSettingsDataProvider(): array {
 		return [
 			[ 'cue-settings/vertical/bogus-value.vtt', 'cue-settings/vertical/bad-vertical.json', self::RECOVERABLE ],
-			[ 'cue-settings/vertical/capital-keyword.vtt', 'cue-settings/vertical/bad-vertical.json', self::RECOVERABLE ],
+			[
+				'cue-settings/vertical/capital-keyword.vtt',
+				'cue-settings/vertical/bad-vertical.json',
+				self::RECOVERABLE,
+			],
 			// TODO: Turn back on in https://github.com/mozilla/vtt.js/issues/243
-			[ 'cue-settings/vertical/correct-lr-keyword.vtt', 'cue-settings/vertical/correct-lr-keyword.json', self::COMPLIANT ],
+			[
+				'cue-settings/vertical/correct-lr-keyword.vtt',
+				'cue-settings/vertical/correct-lr-keyword.json',
+				self::COMPLIANT,
+			],
 			// TODO: Turn back on in https://github.com/mozilla/vtt.js/issues/243
-			[ 'cue-settings/vertical/correct-rl-keyword.vtt', 'cue-settings/vertical/correct-rl-keyword.json', self::COMPLIANT ],
-			[ 'cue-settings/vertical/incorrect-delimiter.vtt', 'cue-settings/vertical/bad-vertical.json', self::COMPLIANT ],
-			[ 'cue-settings/vertical/incorrect-keyword.vtt', 'cue-settings/vertical/bad-vertical.json', self::RECOVERABLE ],
+			[
+				'cue-settings/vertical/correct-rl-keyword.vtt',
+				'cue-settings/vertical/correct-rl-keyword.json',
+				self::COMPLIANT,
+			],
+			[
+				'cue-settings/vertical/incorrect-delimiter.vtt',
+				'cue-settings/vertical/bad-vertical.json',
+				self::COMPLIANT,
+			],
+			[
+				'cue-settings/vertical/incorrect-keyword.vtt',
+				'cue-settings/vertical/bad-vertical.json',
+				self::RECOVERABLE,
+			],
 			[ 'cue-settings/vertical/no-value.vtt', 'cue-settings/vertical/bad-vertical.json', self::RECOVERABLE ],
-			[ 'cue-settings/vertical/space-after-delimiter.vtt', 'cue-settings/vertical/bad-vertical.json', self::RECOVERABLE ],
-			[ 'cue-settings/vertical/space-before-delimiter.vtt', 'cue-settings/vertical/bad-vertical.json', self::RECOVERABLE ],
+			[
+				'cue-settings/vertical/space-after-delimiter.vtt',
+				'cue-settings/vertical/bad-vertical.json',
+				self::RECOVERABLE,
+			],
+			[
+				'cue-settings/vertical/space-before-delimiter.vtt',
+				'cue-settings/vertical/bad-vertical.json',
+				self::RECOVERABLE,
+			],
 		];
 	}
 }

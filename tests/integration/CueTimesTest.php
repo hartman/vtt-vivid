@@ -22,7 +22,12 @@ class CueTimesTest extends WebVttTestCase {
 			[ 'cue-times/max-time-spots.vtt', 'cue-times/max-time-spots.json', self::COMPLIANT ],
 			[ 'cue-times/min-mid-digits.vtt', 'cue-times/min-mid-digits.json', self::RECOVERABLE, true ],
 			[ 'cue-times/min-top-digits.vtt', 'cue-times/min-top-digits.json', self::RECOVERABLE, false ],
-			[ 'cue-times/minimum-spots-over-sixty.vtt', 'cue-times/minimum-spots-over-sixty.json', self::RECOVERABLE, false ],
+			[
+				'cue-times/minimum-spots-over-sixty.vtt',
+				'cue-times/minimum-spots-over-sixty.json',
+				self::RECOVERABLE,
+				false,
+			],
 			[ 'cue-times/minimum-time-spots.vtt', 'cue-times/minimum-time-spots.json', self::COMPLIANT ],
 			[ 'cue-times/mismatched-time-spots.vtt', 'cue-times/mismatched-time-spots.json', self::COMPLIANT ],
 			[ 'cue-times/missing-separator.vtt', 'cue-times/bad-data.json', self::RECOVERABLE ],

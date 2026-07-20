@@ -51,6 +51,7 @@ class VttFile implements JsonSerializable, Stringable {
 	 * @return VttRegion[] An array of WebVTT regions.
 	 */
 	public function getRegions(): array {
+		// @phan-suppress-next-line PhanTypeMismatchReturn array_filter narrows to VttRegion.
 		return array_values( array_filter( $this->blocks, static function ( $block ) {
 			return $block instanceof VttRegion;
 		} ) );
@@ -62,6 +63,7 @@ class VttFile implements JsonSerializable, Stringable {
 	 * @return VttNote[] An array of WebVTT notes.
 	 */
 	public function getNotes(): array {
+		// @phan-suppress-next-line PhanTypeMismatchReturn array_filter narrows to VttNote.
 		return array_values( array_filter( $this->blocks, static function ( $block ) {
 			return $block instanceof VttNote;
 		} ) );
@@ -73,6 +75,7 @@ class VttFile implements JsonSerializable, Stringable {
 	 * @return VttStyle[] An array of WebVTT styles.
 	 */
 	public function getStylesheets(): array {
+		// @phan-suppress-next-line PhanTypeMismatchReturn array_filter narrows to VttStyle.
 		return array_values( array_filter( $this->blocks, static function ( $block ) {
 			return $block instanceof VttStyle;
 		} ) );
@@ -84,6 +87,7 @@ class VttFile implements JsonSerializable, Stringable {
 	 * @return VttCue[] An array of WebVTT cues.
 	 */
 	public function getCues(): array {
+		// @phan-suppress-next-line PhanTypeMismatchReturn array_filter narrows to VttCue.
 		return array_values( array_filter( $this->blocks, static function ( $block ) {
 			return $block instanceof VttCue;
 		} ) );

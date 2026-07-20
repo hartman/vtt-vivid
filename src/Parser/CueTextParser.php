@@ -3,8 +3,8 @@
 namespace WebVTT\Parser;
 
 use WebVTT\DOM\CueText\AnnotatedElementNode;
-use WebVTT\DOM\CueText\Node;
 use WebVTT\DOM\CueText\ElementNode;
+use WebVTT\DOM\CueText\Node;
 use WebVTT\DOM\CueText\TextNode;
 use WebVTT\DOM\CueText\TimestampNode;
 use WebVTT\DOM\Enums\CueTag;
@@ -67,7 +67,7 @@ class CueTextParser {
 		// to swallow their matching end tags so they don't look unbalanced.
 		$dropped = 0;
 
-		$append = static function (Node $node ) use ( &$stack, &$result ): void {
+		$append = static function ( Node $node ) use ( &$stack, &$result ): void {
 			if ( $stack ) {
 				end( $stack )->appendChild( $node );
 			} else {

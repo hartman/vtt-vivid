@@ -610,7 +610,11 @@ class Parser {
 			// But if we are ALREADY in CUE state, we expect a timing line.
 
 			// If it matches a timing separator strictly, it's timing.
-			if ( str_contains( $line, ' -->' ) || str_contains( $line, '-->' . "\t" ) || str_contains( $line, "\t" . '-->' ) ) {
+			if (
+				str_contains( $line, ' -->' )
+				|| str_contains( $line, '-->' . "\t" )
+				|| str_contains( $line, "\t" . '-->' )
+			) {
 				return true;
 			}
 

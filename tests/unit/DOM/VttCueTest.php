@@ -59,7 +59,8 @@ class VttCueTest extends TestCase {
 		$warnings = [];
 		try {
 			/** @noinspection PhpParamsInspection */
-			$cue->setVertical( 'invalid' ); // Simulate invalid value
+			// Simulate invalid value
+			$cue->setVertical( 'invalid' );
 			$this->fail( "Expected TypeError for invalid value on setVertical" );
 		} catch ( \TypeError $e ) {
 			// Expected

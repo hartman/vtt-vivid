@@ -1,4 +1,8 @@
 <?php
+/**
+ * @phan-file-suppress PhanDeprecatedClassConstant Deprecated align keywords are intentionally
+ *   recognised here to parse and map legacy cue settings.
+ */
 
 namespace WebVTT\Parser;
 
@@ -14,9 +18,6 @@ use WebVTT\Validation\ValidatorTrait;
 
 /**
  * Parser for WebVTT cue and region settings.
- *
- * @phan-file-suppress PhanDeprecatedClassConstant Deprecated align keywords are intentionally
- *   recognised here to parse and map legacy cue settings.
  */
 class SettingsParser {
 	use ValidatorTrait;
@@ -90,8 +91,11 @@ class SettingsParser {
 							$this->reportValidationIssue( "Invalid position alignment: '{$values[1]}'" );
 						} else {
 							$positionAlign = $cueSettings->get( 'positionAlign' );
-							if ( in_array( $positionAlign, [ PositionAlign::START, PositionAlign::CENTER, PositionAlign::END ], true ) ) {
-								$this->reportValidationIssue( "Deprecated position alignment keyword used: '{$values[1]}'" );
+							$deprecatedValues = [ PositionAlign::START, PositionAlign::CENTER, PositionAlign::END ];
+							if ( in_array( $positionAlign, $deprecatedValues, true ) ) {
+								$this->reportValidationIssue(
+									"Deprecated position alignment keyword used: '{$values[1]}'"
+								);
 							}
 						}
 					}

@@ -32,7 +32,10 @@ abstract class BinTestCase extends TestCase {
 
 	protected function runBin( string $bin, array $args = [] ): array {
 		$binPath = realpath( __DIR__ . '/../../bin/' . $bin );
-		$cmd = PHP_BINARY . ' ' . escapeshellarg( $binPath ) . ' ' . implode( ' ', array_map( 'escapeshellarg', $args ) );
+		// phpcs:ignore MediaWiki.Usage.ForbiddenFunctions.escapeshellarg
+		$cmd = PHP_BINARY . ' ' . escapeshellarg( $binPath ) . ' '
+			. implode( ' ', array_map( 'escapeshellarg', $args ) );
+		// phpcs:ignore MediaWiki.Usage.ForbiddenFunctions.exec
 		exec( "$cmd 2>&1", $output, $returnCode );
 		return [
 			'output' => implode( "\n", $output ),

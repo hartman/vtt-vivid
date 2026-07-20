@@ -37,14 +37,16 @@ class VttRegionTest extends TestCase {
 
 		$warnings = [];
 		try {
-			$region->setScroll( 'invalid' ); // Test invalid value
+			// Test invalid value
+			$region->setScroll( 'invalid' );
 			$this->fail( "Expected TypeError for string 'invalid' on setScroll" );
 		} catch ( \TypeError $e ) {
 			// Expected
 		}
 		$this->assertCount( 0, $warnings );
 
-		$region->setScroll( Scroll::NONE ); // Test valid enum value
+		// Test valid enum value
+		$region->setScroll( Scroll::NONE );
 		$this->assertCount( 0, $warnings );
 		$this->assertSame( Scroll::NONE, $region->getScroll() );
 	}

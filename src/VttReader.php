@@ -26,6 +26,7 @@ class VttReader implements JsonSerializable {
 	public function __construct(
 		$source
 	) {
+		// phpcs:ignore MediaWiki.Usage.ForbiddenFunctions.is_resource
 		if ( !is_resource( $source ) ) {
 			throw new RuntimeException( 'Source must be a resource.' );
 		}

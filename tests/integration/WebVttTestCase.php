@@ -6,9 +6,12 @@ use PHPUnit\Framework\TestCase;
 use WebVTT\VttReader;
 
 class WebVttTestCase extends TestCase {
-	public const COMPLIANT = 'compliant'; // Strictly follows modern spec, should have no warnings.
-	public const RECOVERABLE = 'recoverable'; // Invalid but parser handles gracefully (robustness test), should have warnings.
-	public const FATAL = 'fatal'; // Parser should reject/throw error.
+	// Strictly follows modern spec, should have no warnings.
+	public const COMPLIANT = 'compliant';
+	// Invalid but parser handles gracefully (robustness test), should have warnings.
+	public const RECOVERABLE = 'recoverable';
+	// Parser should reject/throw error.
+	public const FATAL = 'fatal';
 
 	/**
 	 * @param string $inputFile
@@ -43,6 +46,7 @@ class WebVttTestCase extends TestCase {
 
 		$expectedOutputPath = realpath( __DIR__ . '/data/' . $fileWithExpectedOutput );
 		$expectedData = json_decode(
+			// phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged
 			@file_get_contents( $expectedOutputPath ),
 			true,
 			20,
@@ -58,7 +62,9 @@ class WebVttTestCase extends TestCase {
 		if ( $type === self::COMPLIANT ) {
 			$this->assertCount( 0, $reader->errors, "Compliant test $testcaseName should have no errors/warnings." );
 		} elseif ( $type === self::RECOVERABLE ) {
-			$this->assertGreaterThan( 0, count( $reader->errors ), "Recoverable test $testcaseName should have at least one warning." );
+			$this->assertGreaterThan(
+				0, count( $reader->errors ), "Recoverable test $testcaseName should have at least one warning."
+			);
 		}
 
 		// If we have a -proc file, compare that as well

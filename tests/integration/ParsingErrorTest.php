@@ -17,8 +17,12 @@ class ParsingErrorTest extends TestCase {
 
 		$error = $reader->errors[0];
 		if ( is_object( $error ) ) {
-			$this->assertEquals( $testInfo['name'], get_class( $error ), 'Error\'s name should be \'' . $testInfo['name'] . '\'.' );
-			$this->assertEquals( $testInfo['code'], $error->getCode(), 'Error\'s code should be \'' . $testInfo['code'] . '\'.' );
+			$this->assertEquals(
+				$testInfo['name'], get_class( $error ), 'Error\'s name should be \'' . $testInfo['name'] . '\'.'
+			);
+			$this->assertEquals(
+				$testInfo['code'], $error->getCode(), 'Error\'s code should be \'' . $testInfo['code'] . '\'.'
+			);
 		} else {
 			// It might be a validation warning string now if it happened before a hard error
 			$this->assertIsString( $error );

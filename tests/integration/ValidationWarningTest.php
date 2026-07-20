@@ -108,7 +108,8 @@ class ValidationWarningTest extends TestCase {
 	}
 
 	public function testUnauthorizedCueTextTagWarning(): void {
-		$vtt = "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nText with <script>alert(1)</script> and <div.red>styled div</div>";
+		$vtt = "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\n"
+			. "Text with <script>alert(1)</script> and <div.red>styled div</div>";
 
 		$warnings = [];
 		$parser = new Parser();

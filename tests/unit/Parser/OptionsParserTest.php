@@ -38,7 +38,12 @@ class OptionsParserTest extends TestCase {
 			// Multiple groups but one lacks valid key-value
 			[ "key1:value1,invalidPair", ":", "/,/", [ "key1" => "value1" ] ],
 			// Complex input with multiple delimiters included
-			[ "key1:value1,key2:value2,key3:value3", ":", "/,/", [ "key1" => "value1", "key2" => "value2", "key3" => "value3" ] ]
+			[
+				"key1:value1,key2:value2,key3:value3",
+				":",
+				"/,/",
+				[ "key1" => "value1", "key2" => "value2", "key3" => "value3" ]
+			]
 		];
 	}
 

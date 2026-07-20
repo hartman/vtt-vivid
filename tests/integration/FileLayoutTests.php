@@ -26,7 +26,11 @@ class FileLayoutTests extends WebVttTestCase {
 			[ 'file-layout/header-no-new-line.vtt', 'file-layout/no-output.json', self::COMPLIANT ],
 			[ 'file-layout/many-comments.vtt', 'file-layout/many-comments.json', self::COMPLIANT ],
 			[ 'file-layout/newline-before-webvtt.vtt', 'file-layout/no-output.json', self::RECOVERABLE ],
-			[ 'file-layout/no-space-cue-times-cue-settings.vtt', 'file-layout/no-space-cue-times-cue-settings.json', self::RECOVERABLE ],
+			[
+				'file-layout/no-space-cue-times-cue-settings.vtt',
+				'file-layout/no-space-cue-times-cue-settings.json',
+				self::RECOVERABLE,
+			],
 			[ 'file-layout/tab-after-bom-before-header.vtt', 'file-layout/no-output.json', self::RECOVERABLE ],
 			[ 'file-layout/webvtt-no-bom.vtt', 'file-layout/with-data.json', self::COMPLIANT ],
 			[ 'file-layout/webvtt-space.vtt', 'file-layout/with-data.json', self::COMPLIANT ],

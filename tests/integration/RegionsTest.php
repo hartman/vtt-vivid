@@ -21,8 +21,16 @@ class RegionsTest extends WebVttTestCase {
 			[ 'regions/space-after-setting-delimiter.vtt', 'regions/bad-region.json', self::COMPLIANT ],
 			[ 'regions/multiple-settings.vtt', 'regions/good-region-multiple-settings.json', self::COMPLIANT ],
 			[ 'regions/multiple-settings-one-line.vtt', 'regions/good-region-multiple-settings.json', self::COMPLIANT ],
-			[ 'regions/multiple-settings-tab-separation.vtt', 'regions/good-region-multiple-settings.json', self::COMPLIANT ],
-			[ 'regions/multiple-settings-multiple-separators.vtt', 'regions/good-region-multiple-settings.json', self::COMPLIANT ],
+			[
+				'regions/multiple-settings-tab-separation.vtt',
+				'regions/good-region-multiple-settings.json',
+				self::COMPLIANT,
+			],
+			[
+				'regions/multiple-settings-multiple-separators.vtt',
+				'regions/good-region-multiple-settings.json',
+				self::COMPLIANT,
+			],
 			[ 'regions/region-after-cue.vtt', 'regions/region-after-cue.json', self::RECOVERABLE ],
 		];
 	}
@@ -62,15 +70,39 @@ class RegionsTest extends WebVttTestCase {
 	public static function regionAnchorsDataProvider(): array {
 		return [
 			[ 'regions/regionanchor/correct.vtt', 'regions/regionanchor/correct.json', self::COMPLIANT ],
-			[ 'regions/regionanchor/letter-in-value.vtt', 'regions/regionanchor/bad-regionanchor.json', self::RECOVERABLE ],
-			[ 'regions/regionanchor/negative-percent.vtt', 'regions/regionanchor/bad-regionanchor.json', self::RECOVERABLE ],
+			[
+				'regions/regionanchor/letter-in-value.vtt',
+				'regions/regionanchor/bad-regionanchor.json',
+				self::RECOVERABLE,
+			],
+			[
+				'regions/regionanchor/negative-percent.vtt',
+				'regions/regionanchor/bad-regionanchor.json',
+				self::RECOVERABLE,
+			],
 			[ 'regions/regionanchor/no-comma.vtt', 'regions/regionanchor/bad-regionanchor.json', self::RECOVERABLE ],
 			[ 'regions/regionanchor/no-percent.vtt', 'regions/regionanchor/bad-regionanchor.json', self::RECOVERABLE ],
-			[ 'regions/regionanchor/percent-at-front.vtt', 'regions/regionanchor/bad-regionanchor.json', self::RECOVERABLE ],
-			[ 'regions/regionanchor/percent-over.vtt', 'regions/regionanchor/bad-regionanchor.json', self::RECOVERABLE ],
+			[
+				'regions/regionanchor/percent-at-front.vtt',
+				'regions/regionanchor/bad-regionanchor.json',
+				self::RECOVERABLE,
+			],
+			[
+				'regions/regionanchor/percent-over.vtt',
+				'regions/regionanchor/bad-regionanchor.json',
+				self::RECOVERABLE,
+			],
 			[ 'regions/regionanchor/two-periods.vtt', 'regions/regionanchor/bad-regionanchor.json', self::RECOVERABLE ],
-			[ 'regions/regionanchor/space-after-delimiter.vtt', 'regions/regionanchor/bad-regionanchor.json', self::RECOVERABLE ],
-			[ 'regions/regionanchor/space-before-delimiter.vtt', 'regions/regionanchor/bad-regionanchor.json', self::RECOVERABLE ],
+			[
+				'regions/regionanchor/space-after-delimiter.vtt',
+				'regions/regionanchor/bad-regionanchor.json',
+				self::RECOVERABLE,
+			],
+			[
+				'regions/regionanchor/space-before-delimiter.vtt',
+				'regions/regionanchor/bad-regionanchor.json',
+				self::RECOVERABLE,
+			],
 		];
 	}
 
@@ -95,15 +127,51 @@ class RegionsTest extends WebVttTestCase {
 	public static function regionViewportAnchorDataProvider(): array {
 		return [
 			[ 'regions/viewportanchor/correct.vtt', 'regions/viewportanchor/correct.json', self::COMPLIANT ],
-			[ 'regions/viewportanchor/letter-in-value.vtt', 'regions/viewportanchor/bad-viewportanchor.json', self::RECOVERABLE ],
-			[ 'regions/viewportanchor/negative-percent.vtt', 'regions/viewportanchor/bad-viewportanchor.json', self::RECOVERABLE ],
-			[ 'regions/viewportanchor/no-comma.vtt', 'regions/viewportanchor/bad-viewportanchor.json', self::RECOVERABLE ],
-			[ 'regions/viewportanchor/no-percent.vtt', 'regions/viewportanchor/bad-viewportanchor.json', self::RECOVERABLE ],
-			[ 'regions/viewportanchor/percent-at-front.vtt', 'regions/viewportanchor/bad-viewportanchor.json', self::RECOVERABLE ],
-			[ 'regions/viewportanchor/percent-over.vtt', 'regions/viewportanchor/bad-viewportanchor.json', self::RECOVERABLE ],
-			[ 'regions/viewportanchor/space-after-delimiter.vtt', 'regions/viewportanchor/bad-viewportanchor.json', self::RECOVERABLE ],
-			[ 'regions/viewportanchor/space-before-delimiter.vtt', 'regions/viewportanchor/bad-viewportanchor.json', self::RECOVERABLE ],
-			[ 'regions/viewportanchor/two-periods.vtt', 'regions/viewportanchor/bad-viewportanchor.json', self::RECOVERABLE ],
+			[
+				'regions/viewportanchor/letter-in-value.vtt',
+				'regions/viewportanchor/bad-viewportanchor.json',
+				self::RECOVERABLE,
+			],
+			[
+				'regions/viewportanchor/negative-percent.vtt',
+				'regions/viewportanchor/bad-viewportanchor.json',
+				self::RECOVERABLE,
+			],
+			[
+				'regions/viewportanchor/no-comma.vtt',
+				'regions/viewportanchor/bad-viewportanchor.json',
+				self::RECOVERABLE,
+			],
+			[
+				'regions/viewportanchor/no-percent.vtt',
+				'regions/viewportanchor/bad-viewportanchor.json',
+				self::RECOVERABLE,
+			],
+			[
+				'regions/viewportanchor/percent-at-front.vtt',
+				'regions/viewportanchor/bad-viewportanchor.json',
+				self::RECOVERABLE,
+			],
+			[
+				'regions/viewportanchor/percent-over.vtt',
+				'regions/viewportanchor/bad-viewportanchor.json',
+				self::RECOVERABLE,
+			],
+			[
+				'regions/viewportanchor/space-after-delimiter.vtt',
+				'regions/viewportanchor/bad-viewportanchor.json',
+				self::RECOVERABLE,
+			],
+			[
+				'regions/viewportanchor/space-before-delimiter.vtt',
+				'regions/viewportanchor/bad-viewportanchor.json',
+				self::RECOVERABLE,
+			],
+			[
+				'regions/viewportanchor/two-periods.vtt',
+				'regions/viewportanchor/bad-viewportanchor.json',
+				self::RECOVERABLE,
+			],
 		];
 	}
 

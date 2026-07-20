@@ -4,8 +4,8 @@ namespace WebVTT\Tests\Unit\Parser;
 
 use PHPUnit\Framework\TestCase;
 use WebVTT\DOM\CueText\AnnotatedElementNode;
-use WebVTT\DOM\CueText\Node;
 use WebVTT\DOM\CueText\ElementNode;
+use WebVTT\DOM\CueText\Node;
 use WebVTT\DOM\CueText\TextNode;
 use WebVTT\DOM\CueText\TimestampNode;
 use WebVTT\DOM\Enums\CueTag;

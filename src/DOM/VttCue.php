@@ -1,4 +1,8 @@
 <?php
+/**
+ * @phan-file-suppress PhanDeprecatedClassConstant Align::MIDDLE is intentionally used here to
+ *   normalize the deprecated alignment keyword when serializing a cue.
+ */
 
 namespace WebVTT\DOM;
 
@@ -35,7 +39,9 @@ class VttCue implements VttBlock, JsonSerializable {
 	 * @param string $text The cue text.
 	 * @param ValidationReporter|null $reporter Validation reporter.
 	 */
-	public function __construct( float $startTime, float $endTime, string $text, ?ValidationReporter $reporter = null ) {
+	public function __construct(
+		float $startTime, float $endTime, string $text, ?ValidationReporter $reporter = null
+	) {
 		$this->startTime = $startTime;
 		$this->endTime = $endTime;
 		$this->setText( $text );
@@ -481,10 +487,14 @@ class VttCue implements VttBlock, JsonSerializable {
 			if ( $this->line === self::LINE_AUTO ) {
 				$line = self::LINE_AUTO;
 			}
-			$settings[] = 'line:' . $line . ( $this->lineAlign !== LineAlign::START ? ',' . $this->lineAlign->value : '' );
+			$lineAlignSuffix = $this->lineAlign !== LineAlign::START ? ',' . $this->lineAlign->value : '';
+			$settings[] = 'line:' . $line . $lineAlignSuffix;
 		}
 		if ( $this->position !== self::POSITION_AUTO ) {
-			$settings[] = 'position:' . $this->position . '%' . ( $this->positionAlign !== PositionAlign::AUTO ? ',' . $this->positionAlign->value : '' );
+			$positionAlignSuffix = $this->positionAlign !== PositionAlign::AUTO
+				? ',' . $this->positionAlign->value
+				: '';
+			$settings[] = 'position:' . $this->position . '%' . $positionAlignSuffix;
 		}
 		if ( $this->size !== 100.0 ) {
 			$settings[] = 'size:' . $this->size . '%';

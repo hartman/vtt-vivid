@@ -51,7 +51,7 @@ class ElementNode extends Node {
 	/**
 	 * @param Node $node
 	 */
-	public function appendChild(Node $node ): void {
+	public function appendChild( Node $node ): void {
 		$this->children[] = $node;
 	}
 

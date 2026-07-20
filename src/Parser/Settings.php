@@ -75,7 +75,7 @@ class Settings {
 
 	// Accept a setting if it's a valid percentage
 	public function percent( string $key, ?string $value ): bool {
-		if ( $this->isValidPercentage( $value ) ) {
+		if ( $value !== null && $this->isValidPercentage( $value ) ) {
 			$this->set( $key, (float)rtrim( $value, '%' ) );
 			return true;
 		}

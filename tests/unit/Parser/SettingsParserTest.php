@@ -30,7 +30,9 @@ class SettingsParserTest extends TestCase {
 		$settings = new Settings();
 		$parser = new SettingsParser();
 
-		$parser->parseRegionSettingsList( "id:myregion width:50% lines:3 regionanchor:0%,100% viewportanchor:10%,90% scroll:up", $settings );
+		$parser->parseRegionSettingsList(
+			"id:myregion width:50% lines:3 regionanchor:0%,100% viewportanchor:10%,90% scroll:up", $settings
+		);
 
 		$this->assertEquals( 'myregion', $settings->get( 'id' ) );
 		$this->assertEquals( 50.0, $settings->get( 'width' ) );

@@ -9,6 +9,8 @@ namespace WebVTT\DOM\Internal;
  */
 trait VttStringableTrait {
 
+	abstract public function toVtt(): string;
+
 	public function __toString(): string {
 		return $this->toVtt();
 	}
