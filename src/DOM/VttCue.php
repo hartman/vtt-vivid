@@ -187,7 +187,9 @@ class VttCue implements VttBlock, JsonSerializable {
 			$this->reportWarning( 'Cue text cannot contain the null character (U+0000).' );
 		}
 		if ( str_contains( $value, '-->' ) ) {
-			$this->reportWarning( "Cue text cannot contain the substring \"-->\"" );
+			$this->reportWarning(
+				'Cue text cannot contain the substring "-->"; it will be escaped to "--\>" on output.'
+			);
 		}
 		if ( preg_match( '/(?:\r\n|\r|\n){2,}/', $value ) ) {
 			$this->reportWarning(
