@@ -512,7 +512,16 @@ class VttCue implements VttBlock, JsonSerializable {
 			$settings[] = 'line:' . $line . $lineSuffix . $lineAlignSuffix;
 		}
 		if ( $this->position !== self::POSITION_AUTO ) {
+			// The parser resolves an unset positionAlign to the value implied by
+			// align (per the spec's "auto" resolution), so positionAlign is only
+			// genuinely explicit when it differs from that implied value.
+			$impliedPositionAlign = match ( $this->align ) {
+				Align::START, Align::LEFT => PositionAlign::START,
+				Align::END, Align::RIGHT => PositionAlign::END,
+				default => PositionAlign::CENTER,
+			};
 			$positionAlignSuffix = $this->positionAlign !== PositionAlign::AUTO
+				&& $this->positionAlign !== $impliedPositionAlign
 				? ',' . $this->positionAlign->value
 				: '';
 			$settings[] = 'position:' . $this->position . '%' . $positionAlignSuffix;

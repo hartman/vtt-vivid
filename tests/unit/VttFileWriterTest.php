@@ -88,6 +88,25 @@ class VttFileWriterTest extends TestCase {
 		$this->assertStringContainsString( 'line:90%', $content );
 	}
 
+	public function testUnsetPositionAlignIsNotWrittenOnWrite() {
+		// When `position` is set without an explicit alignment, the parser
+		// resolves positionAlign from `align` (per the spec's "auto"
+		// resolution) rather than leaving it as PositionAlign::AUTO. The
+		// writer must recognise that implied value and omit it, or every
+		// `position:N%` cue gains a spurious explicit alignment on write.
+		$reader = VttReader::fromString(
+			"WEBVTT\n\n00:00:01.000 --> 00:00:04.000 position:80%\nHello\n"
+		);
+		$reader->parse();
+		$cue = $reader->getVTTFile()->getCues()[0];
+		$this->assertSame( Align::CENTER, $cue->getAlign() );
+
+		$content = ( new VttWriter( $reader->getVTTFile() ) )->getContent();
+
+		$this->assertStringContainsString( 'position:80%', $content );
+		$this->assertStringNotContainsString( 'position:80%,center', $content );
+	}
+
 	public function testWebvttHeaderDescriptionRoundTripsOnWrite() {
 		// The optional free-text after "WEBVTT" on the signature line is legal
 		// per the grammar and is sometimes used as a human-readable file
