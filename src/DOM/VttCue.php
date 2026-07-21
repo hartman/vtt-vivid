@@ -507,8 +507,9 @@ class VttCue implements VttBlock, JsonSerializable {
 			if ( $this->line === self::LINE_AUTO ) {
 				$line = self::LINE_AUTO;
 			}
+			$lineSuffix = !$this->snapToLines ? '%' : '';
 			$lineAlignSuffix = $this->lineAlign !== LineAlign::START ? ',' . $this->lineAlign->value : '';
-			$settings[] = 'line:' . $line . $lineAlignSuffix;
+			$settings[] = 'line:' . $line . $lineSuffix . $lineAlignSuffix;
 		}
 		if ( $this->position !== self::POSITION_AUTO ) {
 			$positionAlignSuffix = $this->positionAlign !== PositionAlign::AUTO

@@ -71,6 +71,23 @@ class VttFileWriterTest extends TestCase {
 		$this->assertStringContainsString( "::cue { content: '--\>'; }", $content );
 	}
 
+	public function testPercentageLinePositionRetainsPercentSignOnWrite() {
+		// `line:90%` (snapToLines=false) is a percentage position, which is
+		// semantically distinct from `line:90` (a line number). The percent
+		// sign must survive a read/write round-trip or the setting silently
+		// changes meaning.
+		$reader = VttReader::fromString(
+			"WEBVTT\n\n00:00:01.000 --> 00:00:04.000 line:90%\nHello\n"
+		);
+		$reader->parse();
+		$cue = $reader->getVTTFile()->getCues()[0];
+		$this->assertFalse( $cue->getSnapToLines() );
+
+		$content = ( new VttWriter( $reader->getVTTFile() ) )->getContent();
+
+		$this->assertStringContainsString( 'line:90%', $content );
+	}
+
 	public function testWebvttHeaderDescriptionRoundTripsOnWrite() {
 		// The optional free-text after "WEBVTT" on the signature line is legal
 		// per the grammar and is sometimes used as a human-readable file
