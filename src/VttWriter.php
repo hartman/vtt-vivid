@@ -2,6 +2,7 @@
 
 namespace WebVTT;
 
+use WebVTT\DOM\Internal\VttTextSanitizer;
 use WebVTT\DOM\VttFile;
 
 class VttWriter {
@@ -17,7 +18,10 @@ class VttWriter {
 	}
 
 	public function getContent(): string {
-		$vtt = "WEBVTT\n";
+		$description = $this->vttFile->getDescription();
+		$vtt = $description !== ''
+			? 'WEBVTT ' . VttTextSanitizer::sanitizeLine( $description ) . "\n"
+			: "WEBVTT\n";
 
 		$blocks = $this->vttFile->getBlocks();
 		foreach ( $blocks as $block ) {

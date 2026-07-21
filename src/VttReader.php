@@ -85,6 +85,9 @@ class VttReader implements JsonSerializable {
 	}
 
 	private function registerParserCallbacks( Parser $parser ): void {
+		$parser->onSignature( function ( $description ) {
+			$this->vttFile->setDescription( $description );
+		} );
 		$parser->onNote( function ( $note ) {
 			$this->vttFile->addBlock( $note );
 		} );

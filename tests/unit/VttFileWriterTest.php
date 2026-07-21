@@ -71,6 +71,31 @@ class VttFileWriterTest extends TestCase {
 		$this->assertStringContainsString( "::cue { content: '--\>'; }", $content );
 	}
 
+	public function testWebvttHeaderDescriptionRoundTripsOnWrite() {
+		// The optional free-text after "WEBVTT" on the signature line is legal
+		// per the grammar and is sometimes used as a human-readable file
+		// description; it must survive a read/write round-trip rather than
+		// being silently discarded.
+		$reader = VttReader::fromString(
+			"WEBVTT - Advanced Features Demo\n\n00:00:01.000 --> 00:00:04.000\nHello\n"
+		);
+		$reader->parse();
+		$this->assertSame( '- Advanced Features Demo', $reader->getVTTFile()->getDescription() );
+
+		$content = ( new VttWriter( $reader->getVTTFile() ) )->getContent();
+
+		$this->assertStringContainsString( "WEBVTT - Advanced Features Demo\n", $content );
+	}
+
+	public function testWebvttHeaderDescriptionIsOmittedWhenAbsent() {
+		$vttFile = new VttFile();
+		$vttFile->addBlock( new VttCue( 0, 10, "Hello world" ) );
+
+		$content = ( new VttWriter( $vttFile ) )->getContent();
+
+		$this->assertStringStartsWith( "WEBVTT\n", $content );
+	}
+
 	public function testCueTextBlankLineIsCollapsedOnWrite() {
 		$vttFile = new VttFile();
 		// A blank line inside cue text would terminate the cue block and orphan

@@ -37,6 +37,29 @@ class VttFile implements JsonSerializable, Stringable {
 	public array $blocks = [];
 
 	/**
+	 * The optional free-text following "WEBVTT" on the file's signature line.
+	 */
+	private string $description = '';
+
+	/**
+	 * Gets the optional text following "WEBVTT" on the file's signature line.
+	 *
+	 * @return string The description text, or an empty string if none was set.
+	 */
+	public function getDescription(): string {
+		return $this->description;
+	}
+
+	/**
+	 * Sets the optional text following "WEBVTT" on the file's signature line.
+	 *
+	 * @param string $value The description text.
+	 */
+	public function setDescription( string $value ): void {
+		$this->description = $value;
+	}
+
+	/**
 	 * Gets all blocks in the WebVTT file in their original order.
 	 *
 	 * @return VttBlock[] An array of WebVTT blocks.
@@ -134,6 +157,9 @@ class VttFile implements JsonSerializable, Stringable {
 			'regions' => $this->getRegions(),
 		];
 		// We do this conditionally, because I didn't want to rewrite all the testcases
+		if ( $this->description !== '' ) {
+			$results['description'] = $this->description;
+		}
 		if ( $this->getNotes() ) {
 			$results['notes'] = $this->getNotes();
 		}

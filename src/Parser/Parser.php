@@ -44,6 +44,7 @@ class Parser {
 	/** @var array<VttRegion> */
 	private $regionList = [];
 
+	private ?Closure $onSignature = null;
 	private ?Closure $onNote = null;
 	private ?Closure $onRegion = null;
 	private ?Closure $onStylesheet = null;
@@ -198,11 +199,14 @@ class Parser {
 			throw new BadSignatureException();
 		}
 
-		$match = preg_match( '/^WEBVTT([ \t].*)?$/', $line );
+		$match = preg_match( '/^WEBVTT([ \t](.*))?$/', $line, $matches );
 		if ( !$match ) {
 			// This handles cases like "WEBVTT garbage" where it starts with WEBVTT but has no space/tab
 			$this->reportValidationIssue( "Invalid WebVTT signature: '$line'" );
 			throw new BadSignatureException();
+		}
+		if ( isset( $matches[2] ) && $matches[2] !== '' && $this->onSignature ) {
+			( $this->onSignature )( $matches[2] );
 		}
 		$this->state = ParserState::HEADER;
 	}
@@ -440,6 +444,16 @@ class Parser {
 		$settingsParser = new SettingsParser( $this->regionList );
 		$settingsParser->setReporter( $this->reporter );
 		$settingsParser->parseCueSettings( $settings, $cue );
+	}
+
+	/**
+	 * Register a callback function that is triggered with the optional free-text
+	 * following "WEBVTT" on the file's signature line, if present.
+	 * @param Closure $callback
+	 * @return void
+	 */
+	public function onSignature( Closure $callback ): void {
+		$this->onSignature = $callback;
 	}
 
 	/**
