@@ -6,6 +6,7 @@ use PHPUnit\Framework\TestCase;
 use WebVTT\DOM\Enums\Align;
 use WebVTT\DOM\Enums\Direction;
 use WebVTT\DOM\VttCue;
+use WebVTT\DOM\VttRegion;
 use WebVTT\Parser\Settings;
 use WebVTT\Parser\SettingsParser;
 use WebVTT\Validation\CallbackValidationReporter;
@@ -41,6 +42,30 @@ class SettingsParserTest extends TestCase {
 		$this->assertEquals( 100.0, $settings->get( 'regionanchorY' ) );
 		$this->assertEquals( 10.0, $settings->get( 'viewportanchorX' ) );
 		$this->assertEquals( 90.0, $settings->get( 'viewportanchorY' ) );
+	}
+
+	public function testRegionIsDroppedWhenLineSettingIsAlsoPresent(): void {
+		// Per spec, a region setting is ignored (the cue renders on its own)
+		// if the cue also carries a 'vertical', 'line', or 'size' setting.
+		$region = new VttRegion();
+		$region->setId( 'r1' );
+		$cue = new VttCue( 0, 10, "Text" );
+		$parser = new SettingsParser( [ $region ] );
+
+		$parser->parseCueSettings( "region:r1 line:20%", $cue );
+
+		$this->assertNull( $cue->getRegion() );
+	}
+
+	public function testRegionIsKeptWhenNoIncompatibleSettingIsPresent(): void {
+		$region = new VttRegion();
+		$region->setId( 'r1' );
+		$cue = new VttCue( 0, 10, "Text" );
+		$parser = new SettingsParser( [ $region ] );
+
+		$parser->parseCueSettings( "region:r1", $cue );
+
+		$this->assertSame( $region, $cue->getRegion() );
 	}
 
 	public function testCueSettingsValidationWarning(): void {

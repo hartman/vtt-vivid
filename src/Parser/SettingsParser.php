@@ -126,7 +126,13 @@ class SettingsParser {
 		}, ':', '/[ \t]/' );
 
 		// Apply default values for any missing fields.
-		$cue->setRegion( $cueSettings->get( 'region', null ) );
+		// Per spec, a region setting is ignored if the cue also has a 'vertical',
+		// 'line', or 'size' cue setting; the cue then renders on its own instead
+		// of as part of the region.
+		$hasRegionIncompatibleSetting = $cueSettings->has( 'vertical' )
+			|| $cueSettings->has( 'line' )
+			|| $cueSettings->has( 'size' );
+		$cue->setRegion( $hasRegionIncompatibleSetting ? null : $cueSettings->get( 'region', null ) );
 		$cue->setVertical( $cueSettings->get( 'vertical', Direction::HORIZONTAL ) );
 		$cue->setSnapToLines( $cueSettings->get( 'snapToLines', true ) );
 		$cue->setLine( $cueSettings->get( 'line', VttCue::LINE_AUTO ) );
