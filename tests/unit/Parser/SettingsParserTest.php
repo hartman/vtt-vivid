@@ -5,6 +5,8 @@ namespace WebVTT\Tests\Unit\Parser;
 use PHPUnit\Framework\TestCase;
 use WebVTT\DOM\Enums\Align;
 use WebVTT\DOM\Enums\Direction;
+use WebVTT\DOM\Enums\LineAlign;
+use WebVTT\DOM\Enums\PositionAlign;
 use WebVTT\DOM\VttCue;
 use WebVTT\DOM\VttRegion;
 use WebVTT\Parser\Settings;
@@ -66,6 +68,31 @@ class SettingsParserTest extends TestCase {
 		$parser->parseCueSettings( "region:r1", $cue );
 
 		$this->assertSame( $region, $cue->getRegion() );
+	}
+
+	public function testCommaSuffixedPositionAlignIsParsed(): void {
+		// Chrome discards the whole 'position' setting (falling back to 'auto')
+		// when it's given the comma-suffixed alignment form; Firefox, Safari,
+		// and Safari TP all parse both parts. Vivid must match the latter.
+		$cue = new VttCue( 0, 10, "Text" );
+		$parser = new SettingsParser();
+
+		$parser->parseCueSettings( "position:10%,line-left", $cue );
+
+		$this->assertEquals( 10.0, $cue->getPosition() );
+		$this->assertEquals( PositionAlign::LINE_LEFT, $cue->getPositionAlign() );
+	}
+
+	public function testCommaSuffixedLineAlignIsParsed(): void {
+		// Same Chrome-vs-everyone-else gap as position/positionAlign, but for
+		// line/lineAlign ('line:50%,end').
+		$cue = new VttCue( 0, 10, "Text" );
+		$parser = new SettingsParser();
+
+		$parser->parseCueSettings( "line:50%,end", $cue );
+
+		$this->assertEquals( 50.0, $cue->getLine() );
+		$this->assertEquals( LineAlign::END, $cue->getLineAlign() );
 	}
 
 	public function testCueSettingsValidationWarning(): void {
