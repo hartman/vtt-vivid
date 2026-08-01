@@ -55,4 +55,29 @@ class ParserTest extends TestCase {
 		$this->assertCount( 1, $stylesheets );
 		$this->assertSame( '::cue { color: red; }', $stylesheets[0]->getStyle() );
 	}
+
+	public function testNoteBlockSwallowsAdjacentNonBlankLine() {
+		// Per spec, a NOTE block consumes lines until a blank line (or EOF).
+		// A cue identifier placed directly after a NOTE line, with no blank
+		// line in between, must be swallowed into the note rather than parsed
+		// as the following cue's id. Firefox terminates the NOTE one line
+		// early instead; Chrome, Safari, and Safari TP all get this right.
+		$parser = new Parser();
+		$cues = [];
+		$parser->onCue( static function ( $cue ) use ( &$cues ) {
+			$cues[] = $cue;
+		} );
+
+		$parser->parse(
+			"WEBVTT\n\n" .
+			"NOTE this one-liner form should also be ignored\n" .
+			"short-timestamp\n" .
+			"00:00:00.000 --> 00:00:01.000\n" .
+			"Text\n"
+		);
+		$parser->flush();
+
+		$this->assertCount( 1, $cues );
+		$this->assertSame( '', $cues[0]->getId() );
+	}
 }

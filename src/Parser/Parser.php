@@ -219,13 +219,21 @@ class Parser {
 	}
 
 	private function processNoteState( string $line ): void {
-		if ( !$line ) {
+		if ( !$line || str_contains( $line, '-->' ) ) {
+			// A NOTE block's content must never contain the substring "-->"
+			// (WebVTT comment grammar); a line containing it therefore ends
+			// the note early, even with no blank line separating them, and
+			// must be reprocessed as the start of the next block instead of
+			// being swallowed into the note.
 			if ( $this->note && $this->onNote ) {
 				$this->note->setSourceLine( $this->blockStartLine );
 				call_user_func( $this->onNote, $this->note );
 			}
 			$this->note = null;
 			$this->state = ParserState::BLOCK;
+			if ( $line ) {
+				$this->lineBuffer->setAlreadyCollectedLine( true );
+			}
 			return;
 		}
 		if ( !$this->note ) {
